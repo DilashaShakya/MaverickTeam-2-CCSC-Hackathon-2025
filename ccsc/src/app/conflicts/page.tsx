@@ -3,6 +3,156 @@
 import { useState, useEffect } from 'react';
 import { conflict, Course, Student } from '../Data/interfaces';
 
+interface ConflictsMatrixProps {
+  conflicts: conflict[];
+  courses: Course[];
+  students: Student[];
+  getCourseInfo: (crsId: string) => Course | undefined;
+  getStudentInfo: (stdId: string) => Student | undefined;
+}
+
+function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStudentInfo }: ConflictsMatrixProps) {
+  // Get all unique courses involved in conflicts
+  const allCourseIds = new Set<string>();
+  conflicts.forEach(conflict => {
+    allCourseIds.add(conflict.crsId1);
+    allCourseIds.add(conflict.crsId2);
+  });
+  
+  const courseList = Array.from(allCourseIds).map(crsId => getCourseInfo(crsId)).filter(Boolean) as Course[];
+  
+  // Create a map of conflicts for quick lookup
+  const conflictMap = new Map<string, Map<string, string[]>>();
+  conflicts.forEach(conflict => {
+    if (!conflictMap.has(conflict.crsId1)) {
+      conflictMap.set(conflict.crsId1, new Map());
+    }
+    if (!conflictMap.has(conflict.crsId2)) {
+      conflictMap.set(conflict.crsId2, new Map());
+    }
+    
+    conflictMap.get(conflict.crsId1)!.set(conflict.crsId2, conflict.stdIds);
+    conflictMap.get(conflict.crsId2)!.set(conflict.crsId1, conflict.stdIds);
+  });
+
+  return (
+    <div className="w-full relative">
+      <table className="w-full divide-y divide-gray-200">
+        <thead className="bg-gray-50">
+          <tr>
+            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
+              Course
+            </th>
+            {courseList.map(course => (
+              <th key={course.crsId} className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+                {course.deptCode} {course.crsNum}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="bg-white divide-y divide-gray-200">
+          {courseList.map((rowCourse, rowIndex) => (
+            <tr key={rowCourse.crsId} className={rowIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+              <td className="px-4 py-4 text-center w-20">
+                <div className="text-sm font-medium text-gray-900">
+                  {rowCourse.deptCode} {rowCourse.crsNum}
+                </div>
+              </td>
+              {courseList.map((colCourse, colIndex) => {
+                const isSameCourse = rowCourse.crsId === colCourse.crsId;
+                const conflictData = conflictMap.get(rowCourse.crsId)?.get(colCourse.crsId);
+                const hasConflict = conflictData && conflictData.length > 0;
+                
+                return (
+                  <td key={colCourse.crsId} className="px-4 py-4 text-center">
+                    {isSameCourse ? (
+                      <div className="w-8 h-8 bg-gray-200 rounded flex items-center justify-center">
+                        <span className="text-gray-400 text-xs">—</span>
+                      </div>
+                    ) : hasConflict ? (
+                      <div className="group relative">
+                        <div className="w-8 h-8 bg-red-100 hover:bg-red-200 rounded flex items-center justify-center cursor-pointer transition-colors">
+                          <span className="text-red-600 font-semibold text-sm">
+                            {conflictData!.length}
+                          </span>
+                        </div>
+                        
+                        {/* Tooltip - positioned to appear below the cell */}
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 min-w-[200px] shadow-lg">
+                          <div className="text-center">
+                            <div className="font-semibold mb-1">
+                              {conflictData!.length} students affected
+                            </div>
+                            <div className="text-gray-300 text-xs">
+                              {rowCourse.deptCode} {rowCourse.crsNum} ↔ {colCourse.deptCode} {colCourse.crsNum}
+                            </div>
+                            <div className="mt-2 max-h-32 overflow-y-auto">
+                              {conflictData!.slice(0, 5).map(stdId => {
+                                const student = getStudentInfo(stdId);
+                                return (
+                                  <div key={stdId} className="text-xs py-1">
+                                    {student ? (
+                                      <div>
+                                        <div className="font-medium">{student.name}</div>
+                                        <div className="text-gray-300">ID: {stdId}</div>
+                                      </div>
+                                    ) : (
+                                      <div className="text-gray-300">ID: {stdId}</div>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                              {conflictData!.length > 5 && (
+                                <div className="text-xs text-gray-400 py-1">
+                                  +{conflictData!.length - 5} more...
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                          {/* Arrow pointing up */}
+                          <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-b-gray-900"></div>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="w-8 h-8 bg-green-100 rounded flex items-center justify-center">
+                        <span className="text-green-600 text-xs">✓</span>
+                      </div>
+                    )}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      
+      {/* Legend */}
+      <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+        <div className="flex items-center space-x-6 text-sm">
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 bg-red-100 rounded flex items-center justify-center">
+              <span className="text-red-600 text-xs font-semibold">#</span>
+            </div>
+            <span className="text-gray-600">Number of conflicting students</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 bg-green-100 rounded flex items-center justify-center">
+              <span className="text-green-600 text-xs">✓</span>
+            </div>
+            <span className="text-gray-600">No conflicts</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 bg-gray-200 rounded flex items-center justify-center">
+              <span className="text-gray-400 text-xs">—</span>
+            </div>
+            <span className="text-gray-600">Same course</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 interface ConflictsResponse {
   success: boolean;
   semester: string;
@@ -97,7 +247,7 @@ export default function ConflictsPage() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Course Conflicts</h1>
@@ -126,7 +276,7 @@ export default function ConflictsPage() {
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 w-full">
           <div className="bg-white rounded-lg shadow p-6">
             <div className="text-2xl font-bold text-blue-600">{conflicts.length}</div>
             <div className="text-sm text-gray-600">Total Conflicts</div>
@@ -139,103 +289,36 @@ export default function ConflictsPage() {
           </div>
           <div className="bg-white rounded-lg shadow p-6">
             <div className="text-2xl font-bold text-orange-600">
-              {conflicts.length > 0 ? Math.round(conflicts.reduce((sum, conflict) => sum + conflict.stdIds.length, 0) / conflicts.length) : 0}
+              {conflicts.length > 0 ? (conflicts.reduce((sum, conflict) => sum + conflict.stdIds.length, 0) / conflicts.length).toFixed(2) : '0.00'}
             </div>
             <div className="text-sm text-gray-600">Avg Students per Conflict</div>
           </div>
         </div>
 
-        {/* Conflicts List */}
+        {/* Conflicts Matrix */}
         {conflicts.length === 0 ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <div className="text-gray-500 text-lg">No conflicts found for {selectedSemester.toUpperCase()}</div>
             <p className="text-gray-400 mt-2">All students have non-conflicting course plans</p>
           </div>
         ) : (
-          <div className="space-y-6">
-            {conflicts.map((conflict, index) => {
-              const course1 = getCourseInfo(conflict.crsId1);
-              const course2 = getCourseInfo(conflict.crsId2);
-              
-              return (
-                <div key={index} className="bg-white rounded-lg shadow overflow-hidden">
-                  <div className="px-6 py-4 border-b border-gray-200">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-semibold text-gray-900">
-                        Conflict #{index + 1}
-                      </h3>
-                      <span className="px-3 py-1 bg-red-100 text-red-800 text-sm font-medium rounded-full">
-                        {getConflictingStudentsCount(conflict)} students affected
-                      </span>
-                    </div>
-                  </div>
-                  
-                  <div className="px-6 py-4">
-                    {/* Course Information */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                      <div className="border rounded-lg p-4">
-                        <h4 className="font-medium text-gray-900 mb-2">Course 1</h4>
-                        {course1 ? (
-                          <div>
-                            <div className="text-lg font-semibold">
-                              {course1.deptCode} {course1.crsNum}
-                            </div>
-                            <div className="text-gray-600">{course1.title}</div>
-                            <div className="text-sm text-gray-500">
-                              {course1.minHours}-{course1.maxHours} credit hours
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="text-gray-500">Course not found: {conflict.crsId1}</div>
-                        )}
-                      </div>
-                      
-                      <div className="border rounded-lg p-4">
-                        <h4 className="font-medium text-gray-900 mb-2">Course 2</h4>
-                        {course2 ? (
-                          <div>
-                            <div className="text-lg font-semibold">
-                              {course2.deptCode} {course2.crsNum}
-                            </div>
-                            <div className="text-gray-600">{course2.title}</div>
-                            <div className="text-sm text-gray-500">
-                              {course2.minHours}-{course2.maxHours} credit hours
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="text-gray-500">Course not found: {conflict.crsId2}</div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Conflicting Students */}
-                    <div>
-                      <h4 className="font-medium text-gray-900 mb-3">
-                        Conflicting Students ({conflict.stdIds.length})
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                        {conflict.stdIds.map(stdId => {
-                          const student = getStudentInfo(stdId);
-                          return (
-                            <div key={stdId} className="bg-gray-50 rounded-lg p-3">
-                              {student ? (
-                                <div>
-                                  <div className="font-medium text-gray-900">{student.name}</div>
-                                  <div className="text-sm text-gray-600">{student.email}</div>
-                                  <div className="text-xs text-gray-500">ID: {stdId}</div>
-                                </div>
-                              ) : (
-                                <div className="text-gray-500">Student not found: {stdId}</div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="bg-white rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">Course Conflicts Matrix</h3>
+              <p className="text-sm text-gray-600 mt-1">
+                Shows which courses have students planning to take both courses in the same semester
+              </p>
+            </div>
+            
+            <div className="w-full overflow-x-auto overflow-y-visible">
+              <ConflictsMatrix 
+                conflicts={conflicts} 
+                courses={courses} 
+                students={students}
+                getCourseInfo={getCourseInfo}
+                getStudentInfo={getStudentInfo}
+              />
+            </div>
           </div>
         )}
 

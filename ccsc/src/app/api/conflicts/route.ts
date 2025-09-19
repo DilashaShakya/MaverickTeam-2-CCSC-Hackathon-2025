@@ -24,7 +24,7 @@ export async function GET(request: NextRequest) {
     });
     const totalStudentsAffected = allAffectedStudentIds.size;
     
-    const avgStudentsPerConflict = totalConflicts > 0 ? Math.round(conflicts.reduce((sum, conflict) => sum + conflict.stdIds.length, 0) / totalConflicts) : 0;
+    const avgStudentsPerConflict = totalConflicts > 0 ? conflicts.reduce((sum, conflict) => sum + conflict.stdIds.length, 0) / totalConflicts : 0;
 
     return NextResponse.json({
       success: true,
