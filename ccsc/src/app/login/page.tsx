@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const [formData, setFormData] = useState({ studentId: "", password: "" });
-  const [errors, setErrors] = useState({});
+  const [formData, setFormData] = useState({ studentId: "", password: "", role: "student" });
+  const [errors, setErrors] = useState<{ studentId?: string; password?: string; general?: string }>({});
   const [submitting, setSubmitting] = useState(false);
   const router = useRouter();
 
@@ -16,7 +16,7 @@ export default function LoginPage() {
 
     // Simple validation
     if (!formData.studentId.trim()) {
-      setErrors({ studentId: "Please enter your Student ID" });
+      setErrors({ studentId: "Please enter your ID" });
       setSubmitting(false);
       return;
     }
@@ -37,8 +37,12 @@ export default function LoginPage() {
     // Simulate API call delay
     setTimeout(() => {
       setSubmitting(false);
-      // Redirect to student dashboard
-      router.push(`/student/${formData.studentId}`);
+      // Redirect based on role
+      if (formData.role === "advisor") {
+        router.push("/advisor");
+      } else {
+        router.push(`/student/${formData.studentId}`);
+      }
     }, 1500);
   };
 
@@ -58,14 +62,47 @@ export default function LoginPage() {
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+            {/* Role Selection */}
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Login As</label>
+              <div className="flex bg-slate-100 rounded-2xl p-1">
+                <button
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, role: "student" }))}
+                  className={[
+                    "flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all duration-200",
+                    formData.role === "student" 
+                      ? "bg-white text-slate-800 shadow-sm" 
+                      : "text-slate-600 hover:text-slate-800"
+                  ].join(" ")}
+                >
+                  🎓 Student
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormData(prev => ({ ...prev, role: "advisor" }))}
+                  className={[
+                    "flex-1 py-2 px-4 rounded-xl text-sm font-medium transition-all duration-200",
+                    formData.role === "advisor" 
+                      ? "bg-white text-slate-800 shadow-sm" 
+                      : "text-slate-600 hover:text-slate-800"
+                  ].join(" ")}
+                >
+                  👨‍🏫 Advisor
+                </button>
+              </div>
+            </div>
+
             {/* Student ID */}
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1">Student ID</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                {formData.role === "advisor" ? "Advisor ID" : "Student ID"}
+              </label>
               <input 
                 id="studentId" 
                 name="studentId" 
                 type="text" 
-                placeholder="e.g., S001"
+                placeholder={formData.role === "advisor" ? "e.g., A001" : "e.g., S001"}
                 className={[
                   "w-full rounded-2xl border px-4 py-3 outline-none",
                   "transition-all duration-200",
@@ -124,7 +161,7 @@ export default function LoginPage() {
                 "disabled:opacity-60 disabled:cursor-not-allowed"
               ].join(" ")}
             >
-              {submitting ? "Signing in..." : "🎓 Sign In"}
+              {submitting ? "Signing in..." : formData.role === "advisor" ? "👨‍🏫 Sign In as Advisor" : "🎓 Sign In as Student"}
             </button>
           </form>
 
@@ -136,8 +173,12 @@ export default function LoginPage() {
             <div className="text-xs text-slate-600 space-y-1">
               <p><strong>Password:</strong> password</p>
               <p><strong>Student IDs:</strong> S001, S002, S003, etc.</p>
+              <p><strong>Advisor IDs:</strong> A001, A002, A003, etc.</p>
               <p className="text-slate-500">
-                Try S001 or S002 to see different student data 📊
+                {formData.role === "advisor" 
+                  ? "Try A001 to access the advisor dashboard 👨‍🏫"
+                  : "Try S001 or S002 to see different student data 📊"
+                }
               </p>
             </div>
           </div>
