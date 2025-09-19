@@ -1,11 +1,22 @@
-// src/app/student/[id]/page.tsx
+"use client";
 
-import StudentDashboard from "./student/[id]/StudentDashboard";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
+export default function HomePage() {
+  const router = useRouter();
 
+  useEffect(() => {
+    // Redirect to login page
+    router.push("/login");
+  }, [router]);
 
-
-export default function Page({ params }: { params: { id: string } }) {
-  // For now: we ignore params.id and render the mock dashboard
-  return <StudentDashboard />;
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-center">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+        <p className="text-muted-foreground">Redirecting to login...</p>
+      </div>
+    </div>
+  );
 }

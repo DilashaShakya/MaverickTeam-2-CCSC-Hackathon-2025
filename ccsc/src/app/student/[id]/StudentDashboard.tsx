@@ -1,7 +1,7 @@
 // src/app/student/[id]/StudentDashboard.tsx
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar, Lock } from "lucide-react";
@@ -11,79 +11,118 @@ import SemesterColumn from "./components/SemesterColumn";
 import CreditSummary from "./components/CreditSummary";
 import AddCourseModal from "./components/AddCourseModal";
 import { Course } from "./components/CourseCard";
+import { studentDataService, UIStudent, UICourse } from "../../Data/studentDataService";
 
 
 
-/** ------- Mock data (unchanged) ------- */
-const mockStudentData = {
-  name: "Alex Johnson",
-  studentId: "SID-2024-001",
-  major: "Computer Science",
-  expectedGraduation: "Spring 2026",
-  totalCredits: 60,
-  requiredCredits: 120,
-  degreeProgress: 50,
-  currentYear: 3,
-  currentSemester: "Fall" as "Fall" | "Spring",
-};
-
-const mockCourses: Course[] = [
-  // Year 1 - Completed (uneditable)
-  { id:1, code:"ENGL 101", name:"English Composition", credits:3, semester:"Fall 2021",   year:1, status:"completed" },
-  { id:2, code:"MATH 141", name:"Calculus I", credits:4, semester:"Fall 2021",   year:1, status:"completed" },
-  { id:3, code:"CS 121",   name:"Introduction to Programming", credits:3, semester:"Spring 2022", year:1, status:"completed" },
-  { id:4, code:"PHYS 151", name:"Physics I", credits:4, semester:"Spring 2022", year:1, status:"completed" },
-  
-  // Year 2 - Completed (uneditable)
-  { id:5, code:"MATH 247", name:"Calculus II", credits:4, semester:"Fall 2022",   year:2, status:"completed" },
-  { id:6, code:"CS 235",   name:"Data Structures", credits:3, semester:"Fall 2022",   year:2, status:"completed" },
-  { id:7, code:"CS 250",   name:"Computer Organization", credits:3, semester:"Spring 2023", year:2, status:"completed" },
-  { id:8, code:"MATH 248", name:"Linear Algebra", credits:3, semester:"Spring 2023", year:2, status:"completed" },
-  
-  // Year 3 - Current year (Fall editable, Spring planned)
-  { id:9, code:"CS 312",   name:"Algorithms", credits:3, semester:"Fall 2023",   year:3, status:"in-progress" },
-  { id:10, code:"CS 330",  name:"Software Engineering", credits:3, semester:"Fall 2023",   year:3, status:"in-progress" },
-  { id:11, code:"CS 340",  name:"Database Systems", credits:3, semester:"Spring 2024", year:3, status:"planned" },
-  { id:12, code:"CS 350",  name:"Operating Systems", credits:3, semester:"Spring 2024", year:3, status:"planned" },
-  
-  // Year 4 - Future (all editable)
-  { id:13, code:"CS 410",  name:"Computer Networks", credits:3, semester:"Fall 2024",   year:4, status:"planned" },
-  { id:14, code:"CS 420",  name:"Machine Learning", credits:3, semester:"Fall 2024",   year:4, status:"planned" },
-  { id:15, code:"CS 450",  name:"Capstone Project", credits:3, semester:"Spring 2025", year:4, status:"planned" },
-  { id:16, code:"CS 460",  name:"Senior Seminar", credits:3, semester:"Spring 2025", year:4, status:"planned" },
-];
-/** ------------------------------------- */
+// Convert UI data to Course format for components
+const convertToCourse = (uiCourse: UICourse): Course => ({
+  id: uiCourse.id,
+  code: uiCourse.code,
+  name: uiCourse.name,
+  credits: uiCourse.credits,
+  semester: uiCourse.semester,
+  year: uiCourse.year,
+  status: uiCourse.status
+});
 
 // Checks if the year/semester is editable
-function isYearEditable(year: number, semester: "Fall" | "Spring") {
+function isYearEditable(year: number, semester: "Fall" | "Spring", currentYear: number, currentSemester: "Fall" | "Spring") {
+  console.log(`isYearEditable: year=${year}, semester=${semester}, currentYear=${currentYear}, currentSemester=${currentSemester}`);
+  
   // Past years are never editable
-  if (year < mockStudentData.currentYear) return false;
+  if (year < currentYear) {
+    console.log(`  -> Past year, not editable`);
+    return false;
+  }
   
   // Future years are always editable
-  if (year > mockStudentData.currentYear) return true;
+  if (year > currentYear) {
+    console.log(`  -> Future year, editable`);
+    return true;
+  }
   
-  // For current year, only future semesters are editable
-  if (year === mockStudentData.currentYear) {
-    if (mockStudentData.currentSemester === "Fall") {
-      // If currently in Fall, only Spring of current year is editable
-      return semester === "Spring";
-    } else if (mockStudentData.currentSemester === "Spring") {
-      // If currently in Spring, current year is done, so nothing is editable
-      return false;
+  // For current year, current and future semesters are editable
+  if (year === currentYear) {
+    if (currentSemester === "Fall") {
+      // If currently in Fall, both Fall (current) and Spring (future) are editable
+      console.log(`  -> Current year, Fall semester, editable`);
+      return true;
+    } else if (currentSemester === "Spring") {
+      // If currently in Spring, only Spring (current) is editable
+      const editable = semester === "Spring";
+      console.log(`  -> Current year, Spring semester, ${semester} semester: ${editable ? 'editable' : 'not editable'}`);
+      return editable;
     }
   }
   
+  console.log(`  -> Default case, not editable`);
   return false;
 }
 
-export default function StudentDashboard() {
-  const [selectedYear, setSelectedYear] = useState(mockStudentData.currentYear);
-  const [courses, setCourses] = useState<Course[]>(mockCourses);
+// Helper function to check if a semester is the current semester
+function isCurrentSemester(year: number, semester: "Fall" | "Spring", currentYear: number, currentSemester: "Fall" | "Spring"): boolean {
+  return year === currentYear && semester === currentSemester;
+}
+
+// Helper function to format graduation date
+function formatGraduationDate(expGradDate: string): string {
+  const match = expGradDate.match(/(fa|sp)(\d{4})/);
+  if (!match) {
+    return expGradDate;
+  }
+  
+  const [, semester, year] = match;
+  const semesterName = semester === 'fa' ? 'Fall' : 'Spring';
+  return `${semesterName} ${year}`;
+}
+
+export default function StudentDashboard({ params }: { params: { id: string } }) {
+  const [student, setStudent] = useState<UIStudent | null>(null);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [selectedYear, setSelectedYear] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState<{
     year: number;
     semester: "Fall" | "Spring";
   } | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Load student data on component mount
+  useEffect(() => {
+    const loadStudentData = async () => {
+      try {
+        setLoading(true);
+        console.log('Loading student data for ID:', params.id);
+        await studentDataService.initialize();
+        
+        const studentData = studentDataService.getStudentById(params.id);
+        console.log('Found student data:', studentData);
+        if (!studentData) {
+          setError(`Student with ID ${params.id} not found`);
+          return;
+        }
+        
+            setStudent(studentData);
+            setSelectedYear(studentData.currentYear);
+            
+            console.log(`Student data for ${params.id}:`, studentData);
+            console.log(`Student current year: ${studentData.currentYear}, current semester: ${studentData.currentSemester}`);
+            
+            const studentCourses = studentDataService.getStudentCourses(params.id);
+            console.log(`Student courses:`, studentCourses);
+            setCourses(studentCourses.map(convertToCourse));
+        
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Failed to load student data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadStudentData();
+  }, [params.id]);
 
   // Function to open the add course modal
   const openAddCourseModal = (year: number, semester: "Fall" | "Spring") => {
@@ -101,29 +140,65 @@ export default function StudentDashboard() {
     setCourses(prev => [...prev, newCourse]);
   };
 
+  // Function to remove a course
+  const removeCourse = (courseId: string | number) => {
+    setCourses(prev => prev.filter(course => course.id !== courseId));
+  };
+
+  // Show loading state
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background text-foreground p-6 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-muted-foreground">Loading student data...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (error || !student) {
+    return (
+      <div className="min-h-screen bg-background text-foreground p-6 flex items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-destructive mb-2">Error</h1>
+          <p className="text-muted-foreground">{error || 'Student not found'}</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen bg-background text-foreground p-6">
+    <div className="min-h-screen bg-gradient-to-br from-yellow-50 via-pink-50 to-orange-50 text-foreground p-6">
+     
+      
+      
+      
       <StudentHeader
-        name={mockStudentData.name}
-        studentId={mockStudentData.studentId}
-        major={mockStudentData.major}
-        expectedGraduation={mockStudentData.expectedGraduation}
-        totalCredits={mockStudentData.totalCredits}
-        requiredCredits={mockStudentData.requiredCredits}
-        degreeProgressPercent={mockStudentData.degreeProgress}
+        name={student.name}
+        studentId={student.stdId}
+        major="Computer Science" // Default major since not in CSV
+        expectedGraduation={formatGraduationDate(student.expGradDate)}
+        totalCredits={student.totalCredits}
+        requiredCredits={student.requiredCredits}
+        degreeProgressPercent={student.degreeProgress}
+        semestersLeft={student.semestersLeft}
       />
 
       <Tabs defaultValue="plan" className="space-y-6">
-        <TabsList className="bg-secondary">
-          <TabsTrigger value="plan">Four-Year Plan</TabsTrigger>
+        <TabsList className="bg-white/80 backdrop-blur border border-yellow-200 shadow-lg">
+          <TabsTrigger value="plan" className="flex items-center gap-2">
+            <span>📋</span> Four-Year Plan
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="plan" className="space-y-6">
-          <Card className="bg-card border-border">
+          <Card className="bg-white/80 backdrop-blur border border-yellow-200 shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="w-5 h-5" />
-                Academic Plan Overview
+                <span>🎓</span> Academic Plan Overview
               </CardTitle>
               <CardDescription>Your complete four-year course schedule with status tracking</CardDescription>
             </CardHeader>
@@ -131,7 +206,7 @@ export default function StudentDashboard() {
             <CardContent>
               {/* Year selector */}
               <YearTabs
-                currentYear={mockStudentData.currentYear}
+                currentYear={student.currentYear}
                 selectedYear={selectedYear}
                 onChange={setSelectedYear}
               />
@@ -139,21 +214,23 @@ export default function StudentDashboard() {
               {/* Two semesters */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <SemesterColumn
-                  title={`Fall ${2022 + selectedYear}`}
+                  title={`Fall ${studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear)}${isCurrentSemester(selectedYear, "Fall", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
                   selectedYear={selectedYear}
                   semesterLabel="Fall"
                   courses={courses}
-                  isEditable={isYearEditable(selectedYear, "Fall")}
+                  isEditable={isYearEditable(selectedYear, "Fall", student.currentYear, student.currentSemester)}
                   onAddCourse={() => openAddCourseModal(selectedYear, "Fall")}
+                  onRemoveCourse={removeCourse}
                 />
 
                 <SemesterColumn
-                  title={`Spring ${2023 + selectedYear}`}
+                  title={`Spring ${studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear)}${isCurrentSemester(selectedYear, "Spring", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
                   selectedYear={selectedYear}
                   semesterLabel="Spring"
                   courses={courses}
-                  isEditable={isYearEditable(selectedYear, "Spring")}
+                  isEditable={isYearEditable(selectedYear, "Spring", student.currentYear, student.currentSemester)}
                   onAddCourse={() => openAddCourseModal(selectedYear, "Spring")}
+                  onRemoveCourse={removeCourse}
                 />
               </div>
 

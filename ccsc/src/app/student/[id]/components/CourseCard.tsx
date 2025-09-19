@@ -3,7 +3,8 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Calendar, CheckCircle2, Clock, Lock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar, CheckCircle2, Clock, Lock, X } from "lucide-react";
 
 export type Course = {
   id: number | string;
@@ -18,35 +19,58 @@ export type Course = {
 export default function CourseCard({
   course,
   isEditable,
+  onRemove,
 }: {
   course: Course;
   isEditable: boolean;
+  onRemove?: (courseId: string | number) => void;
 }) {
   const statusDisplay = getStatusDisplay(course.status);
 
+  const handleRemove = (e: React.MouseEvent) => {
+    e.stopPropagation(); // Prevent card click
+    if (onRemove) {
+      onRemove(course.id);
+    }
+  };
+
   return (
     <Card
-      className={`border-border transition-all ${
-        isEditable ? "bg-secondary/50 hover:bg-secondary/70 cursor-pointer" : "bg-secondary/30 opacity-75"
+      className={`border transition-all shadow-md hover:shadow-lg ${
+        isEditable 
+          ? "bg-white/80 backdrop-blur border-yellow-200 hover:bg-white/90" 
+          : "bg-white/60 backdrop-blur border-gray-200 opacity-75"
       }`}
     >
       <CardContent className="p-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-medium">{course.code}</span>
-            <Badge variant="outline" className={statusDisplay.color}>
+            <span className="font-mono text-sm font-medium text-slate-700">{course.code}</span>
+            <Badge variant="outline" className={`${statusDisplay.color} border-2`}>
               {statusDisplay.icon}
               {statusDisplay.label}
             </Badge>
-            {!isEditable && <Lock className="w-3 h-3 text-muted-foreground" />}
+            {!isEditable && <span className="text-slate-400">🔒</span>}
           </div>
-          <div className="flex items-center gap-1">
-            <span className="text-lg font-bold text-primary">{course.credits}</span>
-            <span className="text-xs text-muted-foreground">credits</span>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1">
+              <span className="text-lg font-bold text-yellow-600">{course.credits}</span>
+              <span className="text-xs text-slate-500">credits</span>
+            </div>
+            {isEditable && onRemove && course.status === "planned" && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleRemove}
+                className="h-6 w-6 p-0 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-full"
+              >
+                <X className="w-3 h-3" />
+              </Button>
+            )}
           </div>
         </div>
 
-        <p className="text-sm font-medium">{course.name}</p>
+        <p className="text-sm font-medium text-slate-700">{course.name}</p>
       </CardContent>
     </Card>
   );
@@ -55,12 +79,12 @@ export default function CourseCard({
 function getStatusDisplay(status: string) {
   switch (status) {
     case "completed":
-      return { color: "bg-primary/10 text-primary border-primary/20", icon: <CheckCircle2 className="w-3 h-3" />, label: "Completed" };
+      return { color: "bg-green-100 text-green-700 border-green-300", icon: "✅", label: "Completed" };
     case "in-progress":
-      return { color: "bg-accent/10 text-accent-foreground border-accent/20", icon: <Clock className="w-3 h-3" />, label: "In Progress" };
+      return { color: "bg-blue-100 text-blue-700 border-blue-300", icon: "🔄", label: "In Progress" };
     case "planned":
-      return { color: "bg-gray-500/10 text-gray-400 border-gray-500/20", icon: <Calendar className="w-3 h-3" />, label: "Planned" };
+      return { color: "bg-yellow-100 text-yellow-700 border-yellow-300", icon: "📅", label: "Planned" };
     default:
-      return { color: "bg-gray-500/10 text-gray-400 border-gray-500/20", icon: <Calendar className="w-3 h-3" />, label: "Unknown" };
+      return { color: "bg-gray-100 text-gray-700 border-gray-300", icon: "❓", label: "Unknown" };
   }
 }
