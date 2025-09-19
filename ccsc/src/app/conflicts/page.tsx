@@ -1,19 +1,20 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { conflict, Course, Student } from '../Data/interfaces';
+import { conflict, Course, Student, ConflictScore } from '../Data/interfaces';
 import { parseAllCSVFilesFromPublic } from '../Data/csvParser';
-import { findConflicts } from '../Data/conflictReport';
+import { findConflicts, findConflictsWithScoring } from '../Data/conflictReport';
 
 interface ConflictsMatrixProps {
   conflicts: conflict[];
+  conflictsWithScores: ConflictScore[];
   courses: Course[];
   students: Student[];
   getCourseInfo: (crsId: string) => Course | undefined;
   getStudentInfo: (stdId: string) => Student | undefined;
 }
 
-function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStudentInfo }: ConflictsMatrixProps) {
+function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, getCourseInfo, getStudentInfo }: ConflictsMatrixProps) {
   // Get all unique courses involved in conflicts
   const allCourseIds = new Set<string>();
   conflicts.forEach(conflict => {
@@ -25,6 +26,8 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
   
   // Create a map of conflicts for quick lookup
   const conflictMap = new Map<string, Map<string, string[]>>();
+  const conflictScoreMap = new Map<string, Map<string, ConflictScore>>();
+  
   conflicts.forEach(conflict => {
     if (!conflictMap.has(conflict.crsId1)) {
       conflictMap.set(conflict.crsId1, new Map());
@@ -35,6 +38,19 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
     
     conflictMap.get(conflict.crsId1)!.set(conflict.crsId2, conflict.stdIds);
     conflictMap.get(conflict.crsId2)!.set(conflict.crsId1, conflict.stdIds);
+  });
+
+  // Create a map of conflict scores for quick lookup
+  conflictsWithScores.forEach(conflictScore => {
+    if (!conflictScoreMap.has(conflictScore.crsId1)) {
+      conflictScoreMap.set(conflictScore.crsId1, new Map());
+    }
+    if (!conflictScoreMap.has(conflictScore.crsId2)) {
+      conflictScoreMap.set(conflictScore.crsId2, new Map());
+    }
+    
+    conflictScoreMap.get(conflictScore.crsId1)!.set(conflictScore.crsId2, conflictScore);
+    conflictScoreMap.get(conflictScore.crsId2)!.set(conflictScore.crsId1, conflictScore);
   });
 
   return (
@@ -63,6 +79,7 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
               {courseList.map((colCourse, colIndex) => {
                 const isSameCourse = rowCourse.crsId === colCourse.crsId;
                 const conflictData = conflictMap.get(rowCourse.crsId)?.get(colCourse.crsId);
+                const conflictScore = conflictScoreMap.get(rowCourse.crsId)?.get(colCourse.crsId);
                 const hasConflict = conflictData && conflictData.length > 0;
                 
                 return (
@@ -73,21 +90,55 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
                       </div>
                     ) : hasConflict ? (
                       <div className="group relative">
-                        <div className="w-8 h-8 bg-red-100 hover:bg-red-200 rounded flex items-center justify-center cursor-pointer transition-colors">
-                          <span className="text-red-600 font-semibold text-sm">
-                            {conflictData!.length}
+                        <div className={`w-8 h-8 rounded flex items-center justify-center cursor-pointer transition-colors ${
+                          conflictScore ? 
+                            (conflictScore.totalScore >= 8 ? 'bg-red-200 hover:bg-red-300' : 
+                             conflictScore.totalScore >= 5 ? 'bg-orange-200 hover:bg-orange-300' : 
+                             'bg-yellow-200 hover:bg-yellow-300') : 
+                          'bg-red-100 hover:bg-red-200'
+                        }`}>
+                          <span className={`font-semibold text-sm ${
+                            conflictScore ? 
+                              (conflictScore.totalScore >= 8 ? 'text-red-700' : 
+                               conflictScore.totalScore >= 5 ? 'text-orange-700' : 
+                               'text-yellow-700') : 
+                              'text-red-600'
+                          }`}>
+                            {conflictScore ? conflictScore.totalScore.toFixed(1) : conflictData!.length}
                           </span>
                         </div>
                         
-                        {/* Tooltip - positioned to appear below the cell */}
-                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-3 py-2 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 min-w-[200px] shadow-lg">
+                        {/* Enhanced Tooltip with scoring details */}
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-4 py-3 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 min-w-[300px] shadow-lg">
                           <div className="text-center">
-                            <div className="font-semibold mb-1">
-                              {conflictData!.length} students affected
+                            <div className="font-semibold mb-2 text-base">
+                              {conflictScore ? `Conflict Score: ${conflictScore.totalScore}` : `${conflictData!.length} students affected`}
                             </div>
-                            <div className="text-gray-300 text-xs">
+                            <div className="text-gray-300 text-sm mb-3">
                               {rowCourse.deptCode} {rowCourse.crsNum} ↔ {colCourse.deptCode} {colCourse.crsNum}
                             </div>
+                            
+                            {conflictScore && (
+                              <div className="mb-3 space-y-1">
+                                <div className="flex justify-between">
+                                  <span className="text-gray-300">Overlap:</span>
+                                  <span className="text-blue-300">{conflictScore.overlapScore}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-300">Rarity:</span>
+                                  <span className="text-purple-300">{conflictScore.rarityScore}</span>
+                                </div>
+                                <div className="flex justify-between">
+                                  <span className="text-gray-300">Seniority:</span>
+                                  <span className="text-green-300">{conflictScore.seniorityScore}</span>
+                                </div>
+                              </div>
+                            )}
+                            
+                            <div className="text-xs text-gray-300 mb-2">
+                              {conflictScore ? conflictScore.explanations.summary : `${conflictData!.length} students plan to take both courses`}
+                            </div>
+                            
                             <div className="mt-2 max-h-32 overflow-y-auto">
                               {conflictData!.slice(0, 5).map((stdId, index) => {
                                 const student = getStudentInfo(stdId);
@@ -130,12 +181,24 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
       
       {/* Legend */}
       <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
-        <div className="flex items-center space-x-6 text-sm">
+        <div className="flex flex-wrap items-center gap-6 text-sm">
           <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 bg-red-100 rounded flex items-center justify-center">
-              <span className="text-red-600 text-xs font-semibold">#</span>
+            <div className="w-4 h-4 bg-red-200 rounded flex items-center justify-center">
+              <span className="text-red-700 text-xs font-semibold">8+</span>
             </div>
-            <span className="text-gray-600">Number of conflicting students</span>
+            <span className="text-gray-600">High severity (8+ score)</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 bg-orange-200 rounded flex items-center justify-center">
+              <span className="text-orange-700 text-xs font-semibold">5-7</span>
+            </div>
+            <span className="text-gray-600">Medium severity (5-7 score)</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <div className="w-4 h-4 bg-yellow-200 rounded flex items-center justify-center">
+              <span className="text-yellow-700 text-xs font-semibold">1-4</span>
+            </div>
+            <span className="text-gray-600">Low severity (1-4 score)</span>
           </div>
           <div className="flex items-center space-x-2">
             <div className="w-4 h-4 bg-green-100 rounded flex items-center justify-center">
@@ -150,6 +213,9 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
             <span className="text-gray-600">Same course</span>
           </div>
         </div>
+        <div className="mt-3 text-xs text-gray-500">
+          <p><strong>Scoring:</strong> Overlap (×1.0) + Rarity (×1.5) + Seniority (×2.0) | Hover for details</p>
+        </div>
       </div>
     </div>
   );
@@ -158,12 +224,15 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
 
 export default function ConflictsPage() {
   const [conflicts, setConflicts] = useState<conflict[]>([]);
+  const [conflictsWithScores, setConflictsWithScores] = useState<ConflictScore[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
   const [students, setStudents] = useState<Student[]>([]);
+  const [sections, setSections] = useState<any[]>([]);
   const [selectedSemester, setSelectedSemester] = useState('sp2026');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [totalStudentsAffected, setTotalStudentsAffected] = useState(0);
+  const [viewMode, setViewMode] = useState<'matrix' | 'list'>('matrix');
 
   const semesters = ['sp2026', 'fa2025', 'sp2025', 'fa2024'];
 
@@ -182,6 +251,15 @@ export default function ConflictsPage() {
       // Find conflicts for the specified semester
       const conflicts = findConflicts(data.planned, selectedSemester);
       
+      // Find conflicts with scoring
+      const conflictsWithScores = findConflictsWithScoring(
+        data.planned,
+        data.courses,
+        data.students,
+        data.sections,
+        selectedSemester
+      );
+      
       // Calculate statistics
       const totalConflicts = conflicts.length;
       
@@ -193,8 +271,10 @@ export default function ConflictsPage() {
       const totalStudentsAffected = allAffectedStudentIds.size;
       
       setConflicts(conflicts);
+      setConflictsWithScores(conflictsWithScores);
       setCourses(data.courses);
       setStudents(data.students);
+      setSections(data.sections);
       setTotalStudentsAffected(totalStudentsAffected);
       
     } catch (err) {
@@ -215,6 +295,90 @@ export default function ConflictsPage() {
   const getConflictingStudentsCount = (conflict: conflict) => {
     return conflict.stdIds.length;
   };
+
+  // Detailed Conflicts List Component
+  function ConflictsList() {
+    return (
+      <div className="space-y-4">
+        {conflictsWithScores.map((conflict, index) => {
+          const course1 = getCourseInfo(conflict.crsId1);
+          const course2 = getCourseInfo(conflict.crsId2);
+          
+          return (
+            <div key={`${conflict.crsId1}-${conflict.crsId2}`} className="bg-white rounded-lg shadow p-6">
+              <div className="flex items-start justify-between mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">
+                    {course1?.deptCode} {course1?.crsNum} ↔ {course2?.deptCode} {course2?.crsNum}
+                  </h3>
+                  <p className="text-sm text-gray-600">
+                    {course1?.title} ↔ {course2?.title}
+                  </p>
+                </div>
+                <div className={`px-3 py-1 rounded-full text-sm font-semibold ${
+                  conflict.totalScore >= 8 ? 'bg-red-100 text-red-800' :
+                  conflict.totalScore >= 5 ? 'bg-orange-100 text-orange-800' :
+                  'bg-yellow-100 text-yellow-800'
+                }`}>
+                  Score: {conflict.totalScore}
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div className="bg-blue-50 p-3 rounded">
+                  <div className="text-sm font-medium text-blue-800">Overlap</div>
+                  <div className="text-lg font-bold text-blue-900">{conflict.overlapScore}</div>
+                  <div className="text-xs text-blue-600">{conflict.explanations.overlap}</div>
+                </div>
+                <div className="bg-purple-50 p-3 rounded">
+                  <div className="text-sm font-medium text-purple-800">Rarity</div>
+                  <div className="text-lg font-bold text-purple-900">{conflict.rarityScore}</div>
+                  <div className="text-xs text-purple-600">{conflict.explanations.rarity}</div>
+                </div>
+                <div className="bg-green-50 p-3 rounded">
+                  <div className="text-sm font-medium text-green-800">Seniority</div>
+                  <div className="text-lg font-bold text-green-900">{conflict.seniorityScore}</div>
+                  <div className="text-xs text-green-600">{conflict.explanations.seniority}</div>
+                </div>
+              </div>
+              
+              <div className="mb-4">
+                <div className="text-sm font-medium text-gray-700 mb-2">Summary:</div>
+                <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                  {conflict.explanations.summary}
+                </div>
+              </div>
+              
+              <div>
+                <div className="text-sm font-medium text-gray-700 mb-2">
+                  Affected Students ({conflict.conflictingStudentIds.length}):
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+                  {conflict.conflictingStudentIds.slice(0, 9).map((stdId) => {
+                    const student = getStudentInfo(stdId);
+                    return (
+                      <div key={stdId} className="bg-gray-50 p-2 rounded text-sm">
+                        <div className="font-medium">{student?.name || 'Unknown'}</div>
+                        <div className="text-gray-500 text-xs">ID: {stdId}</div>
+                        {student?.expGradDate && (
+                          <div className="text-gray-500 text-xs">Grad: {student.expGradDate}</div>
+                        )}
+                      </div>
+                    );
+                  })}
+                  {conflict.conflictingStudentIds.length > 9 && (
+                    <div className="bg-gray-100 p-2 rounded text-sm text-gray-600 text-center">
+                      +{conflict.conflictingStudentIds.length - 9} more students
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
 
   if (loading) {
     return (
@@ -274,8 +438,37 @@ export default function ConflictsPage() {
           </select>
         </div>
 
+        {/* View Mode Toggle */}
+        <div className="mb-6">
+          <div className="flex items-center space-x-4">
+            <label className="block text-sm font-medium text-gray-700">View Mode:</label>
+            <div className="flex bg-gray-100 rounded-lg p-1">
+              <button
+                onClick={() => setViewMode('matrix')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  viewMode === 'matrix' 
+                    ? 'bg-white text-gray-900 shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Matrix View
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
+                  viewMode === 'list' 
+                    ? 'bg-white text-gray-900 shadow-sm' 
+                    : 'text-gray-600 hover:text-gray-900'
+                }`}
+              >
+                Detailed List
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Summary Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 w-full">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 w-full">
           <div className="bg-white rounded-lg shadow p-6">
             <div className="text-2xl font-bold text-blue-600">{conflicts.length}</div>
             <div className="text-sm text-gray-600">Total Conflicts</div>
@@ -288,19 +481,28 @@ export default function ConflictsPage() {
           </div>
           <div className="bg-white rounded-lg shadow p-6">
             <div className="text-2xl font-bold text-orange-600">
-              {conflicts.length > 0 ? (conflicts.reduce((sum, conflict) => sum + conflict.stdIds.length, 0) / conflicts.length).toFixed(2) : '0.00'}
+              {conflictsWithScores.length > 0 ? conflictsWithScores[0].totalScore.toFixed(1) : '0.0'}
             </div>
-            <div className="text-sm text-gray-600">Avg Students per Conflict</div>
+            <div className="text-sm text-gray-600">Highest Score</div>
+          </div>
+          <div className="bg-white rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-purple-600">
+              {conflictsWithScores.length > 0 ? 
+                (conflictsWithScores.reduce((sum, c) => sum + c.totalScore, 0) / conflictsWithScores.length).toFixed(1) : 
+                '0.0'
+              }
+            </div>
+            <div className="text-sm text-gray-600">Avg Score</div>
           </div>
         </div>
 
-        {/* Conflicts Matrix */}
+        {/* Conflicts Display */}
         {conflicts.length === 0 ? (
           <div className="bg-white rounded-lg shadow p-8 text-center">
             <div className="text-gray-500 text-lg">No conflicts found for {selectedSemester.toUpperCase()}</div>
             <p className="text-gray-400 mt-2">All students have non-conflicting course plans</p>
           </div>
-        ) : (
+        ) : viewMode === 'matrix' ? (
           <div className="bg-white rounded-lg shadow">
             <div className="px-6 py-4 border-b border-gray-200">
               <h3 className="text-lg font-semibold text-gray-900">Course Conflicts Matrix</h3>
@@ -312,11 +514,25 @@ export default function ConflictsPage() {
             <div className="w-full overflow-x-auto overflow-y-visible">
               <ConflictsMatrix 
                 conflicts={conflicts} 
+                conflictsWithScores={conflictsWithScores}
                 courses={courses} 
                 students={students}
                 getCourseInfo={getCourseInfo}
                 getStudentInfo={getStudentInfo}
               />
+            </div>
+          </div>
+        ) : (
+          <div className="bg-white rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200">
+              <h3 className="text-lg font-semibold text-gray-900">Detailed Conflicts List</h3>
+              <p className="text-sm text-gray-600 mt-1">
+                Comprehensive view of all conflicts with scoring breakdown and affected students
+              </p>
+            </div>
+            
+            <div className="p-6">
+              <ConflictsList />
             </div>
           </div>
         )}

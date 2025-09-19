@@ -55,6 +55,39 @@ export interface conflict {
     stdIds: string[],
 }
 
+// Enhanced conflict interface with scoring and explanations
+export interface ConflictScore {
+    crsId1: string;
+    crsId2: string;
+    conflictingStudentIds: string[];
+    totalScore: number;
+    overlapScore: number;
+    rarityScore: number;
+    seniorityScore: number;
+    explanations: {
+        overlap: string;
+        rarity: string;
+        seniority: string;
+        summary: string;
+    };
+}
+
+// Helper interface for course analysis
+export interface CourseAnalysis {
+    crsId: string;
+    totalStudents: number;
+    isRare: boolean;
+    rarityReason: string;
+}
+
+// Helper interface for student seniority analysis
+export interface StudentSeniorityAnalysis {
+    graduatingSeniors: number;
+    nearGraduation: number;
+    totalAffected: number;
+    seniorityReason: string;
+}
+
 // Type guards for runtime type checking
 export function isCourse(data: any): data is Course {
   return data && typeof data.crsId === 'string' && typeof data.deptCode === 'string' && 
