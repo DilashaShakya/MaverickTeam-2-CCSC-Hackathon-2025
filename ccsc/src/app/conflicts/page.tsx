@@ -87,10 +87,10 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
                               {rowCourse.deptCode} {rowCourse.crsNum} ↔ {colCourse.deptCode} {colCourse.crsNum}
                             </div>
                             <div className="mt-2 max-h-32 overflow-y-auto">
-                              {conflictData!.slice(0, 5).map(stdId => {
+                              {conflictData!.slice(0, 5).map((stdId, index) => {
                                 const student = getStudentInfo(stdId);
                                 return (
-                                  <div key={stdId} className="text-xs py-1">
+                                  <div key={`${rowCourse.crsId}-${colCourse.crsId}-${stdId}-${index}`} className="text-xs py-1">
                                     {student ? (
                                       <div>
                                         <div className="font-medium">{student.name}</div>
