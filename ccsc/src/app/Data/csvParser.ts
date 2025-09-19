@@ -42,7 +42,7 @@ function parseCSV<T>(csvContent: string, parser: (row: string[]) => T): T[] {
  */
 function readCSVFile(fileName: string): string {
   try {
-    const resourcesPath = join(process.cwd(), 'ccsc', 'Resources', fileName);
+    const resourcesPath = join(process.cwd(), 'Resources', fileName);
     return readFileSync(resourcesPath, 'utf-8');
   } catch (error) {
     throw new Error(`Failed to read CSV file ${fileName}: ${error instanceof Error ? error.message : 'Unknown error'}`);
@@ -195,31 +195,5 @@ export function parseAllCSVFilesFromResources(): ParsedData {
     };
   } catch (error) {
     throw new Error(`Failed to parse CSV files from Resources folder: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
-}
-
-/**
- * Parse a single CSV file from the Resources folder
- * @param fileName - Name of the CSV file (e.g., 'course.csv')
- * @returns Parsed data based on file type
- */
-export function parseSingleCSVFile(fileName: string): Course[] | Student[] | Section[] | Enrollment[] | Offering[] | Planned[] {
-  const csvContent = readCSVFile(fileName);
-  
-  switch (fileName) {
-    case 'course.csv':
-      return parseCourses(csvContent);
-    case 'student.csv':
-      return parseStudents(csvContent);
-    case 'section.csv':
-      return parseSections(csvContent);
-    case 'enrollment.csv':
-      return parseEnrollments(csvContent);
-    case 'offering.csv':
-      return parseOfferings(csvContent);
-    case 'planned.csv':
-      return parsePlanned(csvContent);
-    default:
-      throw new Error(`Unknown CSV file: ${fileName}`);
   }
 }

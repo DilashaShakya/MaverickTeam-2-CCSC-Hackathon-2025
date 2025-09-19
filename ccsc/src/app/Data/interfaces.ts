@@ -44,6 +44,17 @@ export interface Planned {
   sem: string;
 }
 
+export interface plannedCourse {
+    crsId: string,
+    stdIds: string[],
+}
+
+export interface conflict {
+    crsId1: string,
+    crsId2: string,
+    stdIds: string[],
+}
+
 // Type guards for runtime type checking
 export function isCourse(data: any): data is Course {
   return data && typeof data.crsId === 'string' && typeof data.deptCode === 'string' && 
