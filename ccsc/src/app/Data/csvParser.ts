@@ -12,8 +12,6 @@ import {
   isOffering,
   isPlanned
 } from './interfaces';
-import { readFileSync } from 'fs';
-import { join } from 'path';
 
 /**
  * Generic CSV parser that handles the specific format used in the Resources folder
@@ -35,18 +33,6 @@ function parseCSV<T>(csvContent: string, parser: (row: string[]) => T): T[] {
       throw new Error(`Error parsing row ${index + 2}: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   });
-}
-
-/**
- * Read a CSV file from the Resources folder
- */
-function readCSVFile(fileName: string): string {
-  try {
-    const resourcesPath = join(process.cwd(), 'Resources', fileName);
-    return readFileSync(resourcesPath, 'utf-8');
-  } catch (error) {
-    throw new Error(`Failed to read CSV file ${fileName}: ${error instanceof Error ? error.message : 'Unknown error'}`);
-  }
 }
 
 /**
@@ -168,7 +154,7 @@ function parsePlanned(csvContent: string): Planned[] {
 }
 
 /**
- * Interface for all parsed data
+ * Interface for parsed data
  */
 export interface ParsedData {
   courses: Course[];
@@ -180,20 +166,42 @@ export interface ParsedData {
 }
 
 /**
- * Parse all CSV files from the Resources folder
- * This is the main function to use - it reads all CSV files and returns parsed data
+ * Parse all CSV files from the public folder
+ * This is the client-side version that fetches CSV files from the public directory
  */
-export function parseAllCSVFilesFromResources(): ParsedData {
+export async function parseAllCSVFilesFromPublic(): Promise<ParsedData> {
   try {
+    const [coursesRes, studentsRes, sectionsRes, enrollmentsRes, offeringsRes, plannedRes] = await Promise.all([
+      fetch('/Resources/course.csv'),
+      fetch('/Resources/student.csv'),
+      fetch('/Resources/section.csv'),
+      fetch('/Resources/enrollment.csv'),
+      fetch('/Resources/offering.csv'),
+      fetch('/Resources/planned.csv')
+    ]);
+
+    if (!coursesRes.ok || !studentsRes.ok || !sectionsRes.ok || !enrollmentsRes.ok || !offeringsRes.ok || !plannedRes.ok) {
+      throw new Error('Failed to fetch one or more CSV files');
+    }
+
+    const [coursesText, studentsText, sectionsText, enrollmentsText, offeringsText, plannedText] = await Promise.all([
+      coursesRes.text(),
+      studentsRes.text(),
+      sectionsRes.text(),
+      enrollmentsRes.text(),
+      offeringsRes.text(),
+      plannedRes.text()
+    ]);
+
     return {
-      courses: parseCourses(readCSVFile('course.csv')),
-      students: parseStudents(readCSVFile('student.csv')),
-      sections: parseSections(readCSVFile('section.csv')),
-      enrollments: parseEnrollments(readCSVFile('enrollment.csv')),
-      offerings: parseOfferings(readCSVFile('offering.csv')),
-      planned: parsePlanned(readCSVFile('planned.csv'))
+      courses: parseCourses(coursesText),
+      students: parseStudents(studentsText),
+      sections: parseSections(sectionsText),
+      enrollments: parseEnrollments(enrollmentsText),
+      offerings: parseOfferings(offeringsText),
+      planned: parsePlanned(plannedText)
     };
   } catch (error) {
-    throw new Error(`Failed to parse CSV files from Resources folder: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    throw new Error(`Failed to parse CSV files from public folder: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }

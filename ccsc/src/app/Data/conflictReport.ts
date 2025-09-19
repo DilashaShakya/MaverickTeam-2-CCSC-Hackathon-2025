@@ -8,28 +8,25 @@ import {
     plannedCourse,
     conflict
   } from './interfaces';
-import { parseAllCSVFilesFromResources } from './csvParser';
 
-function getPlannedEnrollmentPerCourse(sem: string): plannedCourse[] {
-    var data = parseAllCSVFilesFromResources();
-
+function getPlannedEnrollmentPerCourse(planned: Planned[], sem: string): plannedCourse[] {
     let plannedCourses: plannedCourse[] = [];
 
-    data.planned.forEach(planned => {
-        if (planned.sem === sem) {
-            const existingCourse = plannedCourses.find(pc => pc.crsId === planned.crsId);
+    planned.forEach(plannedItem => {
+        if (plannedItem.sem === sem) {
+            const existingCourse = plannedCourses.find(pc => pc.crsId === plannedItem.crsId);
             if (existingCourse) {
-                existingCourse.stdIds.push(planned.stdId);
+                existingCourse.stdIds.push(plannedItem.stdId);
             } else {
-                plannedCourses.push({crsId: planned.crsId, stdIds: [planned.stdId]});
+                plannedCourses.push({crsId: plannedItem.crsId, stdIds: [plannedItem.stdId]});
             }
         }
-        })
+    });
     return plannedCourses;
 }
 
-export function findConflicts(sem: string) {
-    var plannedCourses = getPlannedEnrollmentPerCourse(sem);
+export function findConflicts(planned: Planned[], sem: string) {
+    var plannedCourses = getPlannedEnrollmentPerCourse(planned, sem);
     var conflicts: conflict[] = [];
 
     for (let i = 0; i < plannedCourses.length; i++) { 

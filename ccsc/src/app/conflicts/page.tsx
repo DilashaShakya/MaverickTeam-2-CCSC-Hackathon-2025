@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { conflict, Course, Student } from '../Data/interfaces';
+import { parseAllCSVFilesFromPublic } from '../Data/csvParser';
+import { findConflicts } from '../Data/conflictReport';
 
 interface ConflictsMatrixProps {
   conflicts: conflict[];
@@ -50,8 +52,8 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
             ))}
           </tr>
         </thead>
-        <tbody className="bg-white divide-y divide-gray-200">
-          {courseList.map((rowCourse, rowIndex) => (
+            <tbody className="bg-white divide-y divide-gray-200">
+              {courseList.slice().reverse().map((rowCourse, rowIndex) => (
             <tr key={rowCourse.crsId} className={rowIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
               <td className="px-4 py-4 text-center w-20">
                 <div className="text-sm font-medium text-gray-900">
@@ -153,17 +155,6 @@ function ConflictsMatrix({ conflicts, courses, students, getCourseInfo, getStude
   );
 }
 
-interface ConflictsResponse {
-  success: boolean;
-  semester: string;
-  conflicts: conflict[];
-  courses: Course[];
-  students: Student[];
-  totalConflicts: number;
-  totalStudentsAffected: number;
-  avgStudentsPerConflict: number;
-  error?: string;
-}
 
 export default function ConflictsPage() {
   const [conflicts, setConflicts] = useState<conflict[]>([]);
@@ -185,18 +176,26 @@ export default function ConflictsPage() {
       setLoading(true);
       setError(null);
       
-      // Fetch data from API route
-      const response = await fetch(`/api/conflicts?semester=${selectedSemester}`);
-      const data: ConflictsResponse = await response.json();
+      // Parse CSV data directly
+      const data = await parseAllCSVFilesFromPublic();
       
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to load conflicts');
-      }
+      // Find conflicts for the specified semester
+      const conflicts = findConflicts(data.planned, selectedSemester);
       
-      setConflicts(data.conflicts);
+      // Calculate statistics
+      const totalConflicts = conflicts.length;
+      
+      // Get unique students affected (avoid double counting)
+      const allAffectedStudentIds = new Set<string>();
+      conflicts.forEach(conflict => {
+        conflict.stdIds.forEach(stdId => allAffectedStudentIds.add(stdId));
+      });
+      const totalStudentsAffected = allAffectedStudentIds.size;
+      
+      setConflicts(conflicts);
       setCourses(data.courses);
       setStudents(data.students);
-      setTotalStudentsAffected(data.totalStudentsAffected);
+      setTotalStudentsAffected(totalStudentsAffected);
       
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load data');
