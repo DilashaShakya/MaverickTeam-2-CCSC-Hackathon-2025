@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { conflict, Course, Student, ConflictScore } from '../Data/interfaces';
 import { parseAllCSVFilesFromPublic } from '../Data/csvParser';
 import { findConflicts, findConflictsWithScoring } from '../Data/conflictReport';
+import { ThemeProvider } from '../../contexts/ThemeContext';
+import { ThemeToggle } from '../../components/ThemeToggle';
 
 interface ConflictsMatrixProps {
   conflicts: conflict[];
@@ -55,24 +57,24 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
 
   return (
     <div className="w-full relative">
-      <table className="w-full divide-y divide-gray-200">
-        <thead className="bg-gray-50">
+      <table className="w-full divide-y divide-gray-200 dark:divide-gray-700">
+        <thead className="bg-gray-50 dark:bg-gray-800">
           <tr>
-            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-20">
+            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider w-20">
               Course
             </th>
             {courseList.map(course => (
-              <th key={course.crsId} className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th key={course.crsId} className="px-4 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
                 {course.deptCode} {course.crsNum}
               </th>
             ))}
           </tr>
         </thead>
-            <tbody className="bg-white divide-y divide-gray-200">
+            <tbody className="bg-white dark:bg-gray-900 divide-y divide-gray-200 dark:divide-gray-700">
               {courseList.slice().reverse().map((rowCourse, rowIndex) => (
-            <tr key={rowCourse.crsId} className={rowIndex % 2 === 0 ? 'bg-white' : 'bg-gray-50'}>
+            <tr key={rowCourse.crsId} className={rowIndex % 2 === 0 ? 'bg-white dark:bg-gray-900' : 'bg-gray-50 dark:bg-gray-800'}>
               <td className="px-4 py-4 text-center w-20">
-                <div className="text-sm font-medium text-gray-900">
+                <div className="text-sm font-medium text-gray-900 dark:text-white">
                   {rowCourse.deptCode} {rowCourse.crsNum}
                 </div>
               </td>
@@ -85,8 +87,8 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
                 return (
                   <td key={colCourse.crsId} className="px-4 py-4 text-center">
                     {isSameCourse ? (
-                      <div className="w-8 h-8 bg-gray-200 rounded flex items-center justify-center">
-                        <span className="text-gray-400 text-xs">—</span>
+                      <div className="w-8 h-8 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
+                        <span className="text-gray-400 dark:text-gray-500 text-xs">—</span>
                       </div>
                     ) : hasConflict ? (
                       <div className="group relative">
@@ -109,28 +111,28 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
                         </div>
                         
                         {/* Enhanced Tooltip with scoring details */}
-                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-4 py-3 bg-gray-900 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 min-w-[300px] shadow-lg">
+                        <div className="absolute top-full left-1/2 transform -translate-x-1/2 mt-2 px-4 py-3 bg-gray-900 dark:bg-gray-700 text-white dark:text-gray-100 text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 min-w-[300px] shadow-lg">
                           <div className="text-center">
                             <div className="font-semibold mb-2 text-base">
                               {conflictScore ? `Conflict Score: ${conflictScore.totalScore}` : `${conflictData!.length} students affected`}
                             </div>
-                            <div className="text-gray-300 text-sm mb-3">
+                            <div className="text-gray-300 dark:text-gray-400 text-sm mb-3">
                               {rowCourse.deptCode} {rowCourse.crsNum} ↔ {colCourse.deptCode} {colCourse.crsNum}
                             </div>
                             
                             {conflictScore && (
                               <div className="mb-3 space-y-1">
                                 <div className="flex justify-between">
-                                  <span className="text-gray-300">Overlap:</span>
-                                  <span className="text-blue-300">{conflictScore.overlapScore}</span>
+                                  <span className="text-gray-300 dark:text-gray-400">Overlap:</span>
+                                  <span className="text-blue-300 dark:text-blue-400">{conflictScore.overlapScore}</span>
                                 </div>
                                 <div className="flex justify-between">
-                                  <span className="text-gray-300">Rarity:</span>
-                                  <span className="text-purple-300">{conflictScore.rarityScore}</span>
+                                  <span className="text-gray-300 dark:text-gray-400">Rarity:</span>
+                                  <span className="text-purple-300 dark:text-purple-400">{conflictScore.rarityScore}</span>
                                 </div>
                                 <div className="flex justify-between">
-                                  <span className="text-gray-300">Seniority:</span>
-                                  <span className="text-green-300">{conflictScore.seniorityScore}</span>
+                                  <span className="text-gray-300 dark:text-gray-400">Seniority:</span>
+                                  <span className="text-green-300 dark:text-green-400">{conflictScore.seniorityScore}</span>
                                 </div>
                               </div>
                             )}
@@ -167,8 +169,8 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
                         </div>
                       </div>
                     ) : (
-                      <div className="w-8 h-8 bg-green-100 rounded flex items-center justify-center">
-                        <span className="text-green-600 text-xs">✓</span>
+                      <div className="w-8 h-8 bg-green-100 dark:bg-green-900 rounded flex items-center justify-center">
+                        <span className="text-green-600 dark:text-green-400 text-xs">✓</span>
                       </div>
                     )}
                   </td>
@@ -180,40 +182,40 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
       </table>
       
       {/* Legend */}
-      <div className="px-6 py-4 bg-gray-50 border-t border-gray-200">
+      <div className="px-6 py-4 bg-gray-50 dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
         <div className="flex flex-wrap items-center gap-6 text-sm">
           <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 bg-red-200 rounded flex items-center justify-center">
-              <span className="text-red-700 text-xs font-semibold">2+</span>
+            <div className="w-4 h-4 bg-red-200 dark:bg-red-900 rounded flex items-center justify-center">
+              <span className="text-red-700 dark:text-red-400 text-xs font-semibold">2+</span>
             </div>
-            <span className="text-gray-600">High severity (2+ score)</span>
+            <span className="text-gray-600 dark:text-gray-300">High severity (2+ score)</span>
           </div>
           <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 bg-orange-200 rounded flex items-center justify-center">
-              <span className="text-orange-700 text-xs font-semibold">1-2</span>
+            <div className="w-4 h-4 bg-orange-200 dark:bg-orange-900 rounded flex items-center justify-center">
+              <span className="text-orange-700 dark:text-orange-400 text-xs font-semibold">1-2</span>
             </div>
-            <span className="text-gray-600">Medium severity (1-2 score)</span>
+            <span className="text-gray-600 dark:text-gray-300">Medium severity (1-2 score)</span>
           </div>
           <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 bg-yellow-200 rounded flex items-center justify-center">
-              <span className="text-yellow-700 text-xs font-semibold">0.5-1</span>
+            <div className="w-4 h-4 bg-yellow-200 dark:bg-yellow-900 rounded flex items-center justify-center">
+              <span className="text-yellow-700 dark:text-yellow-400 text-xs font-semibold">0.5-1</span>
             </div>
-            <span className="text-gray-600">Low severity (0.5-1 score)</span>
+            <span className="text-gray-600 dark:text-gray-300">Low severity (0.5-1 score)</span>
           </div>
           <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 bg-green-100 rounded flex items-center justify-center">
-              <span className="text-green-600 text-xs">✓</span>
+            <div className="w-4 h-4 bg-green-100 dark:bg-green-900 rounded flex items-center justify-center">
+              <span className="text-green-600 dark:text-green-400 text-xs">✓</span>
             </div>
-            <span className="text-gray-600">No conflicts</span>
+            <span className="text-gray-600 dark:text-gray-300">No conflicts</span>
           </div>
           <div className="flex items-center space-x-2">
-            <div className="w-4 h-4 bg-gray-200 rounded flex items-center justify-center">
-              <span className="text-gray-400 text-xs">—</span>
+            <div className="w-4 h-4 bg-gray-200 dark:bg-gray-700 rounded flex items-center justify-center">
+              <span className="text-gray-400 dark:text-gray-500 text-xs">—</span>
             </div>
-            <span className="text-gray-600">Same course</span>
+            <span className="text-gray-600 dark:text-gray-300">Same course</span>
           </div>
         </div>
-        <div className="mt-3 text-xs text-gray-500">
+        <div className="mt-3 text-xs text-gray-500 dark:text-gray-400">
           <p><strong>Scoring:</strong> Overlap (×0.5) + Rarity (×0.4) + Seniority (×0.5) | Hover for details</p>
         </div>
       </div>
@@ -305,69 +307,69 @@ export default function ConflictsPage() {
           const course2 = getCourseInfo(conflict.crsId2);
           
           return (
-            <div key={`${conflict.crsId1}-${conflict.crsId2}`} className="bg-white rounded-lg shadow p-6">
+            <div key={`${conflict.crsId1}-${conflict.crsId2}`} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <div className="flex items-start justify-between mb-4">
                 <div>
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
                     {course1?.deptCode} {course1?.crsNum} ↔ {course2?.deptCode} {course2?.crsNum}
                   </h3>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     {course1?.title} ↔ {course2?.title}
                   </p>
                 </div>
                 <div className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                  conflict.totalScore >= 2 ? 'bg-red-100 text-red-800' :
-                  conflict.totalScore >= 1 ? 'bg-orange-100 text-orange-800' :
-                  'bg-yellow-100 text-yellow-800'
+                  conflict.totalScore >= 2 ? 'bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200' :
+                  conflict.totalScore >= 1 ? 'bg-orange-100 dark:bg-orange-900 text-orange-800 dark:text-orange-200' :
+                  'bg-yellow-100 dark:bg-yellow-900 text-yellow-800 dark:text-yellow-200'
                 }`}>
                   Score: {conflict.totalScore}
                 </div>
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                <div className="bg-blue-50 p-3 rounded">
-                  <div className="text-sm font-medium text-blue-800">Overlap</div>
-                  <div className="text-lg font-bold text-blue-900">{conflict.overlapScore}</div>
-                  <div className="text-xs text-blue-600">{conflict.explanations.overlap}</div>
+                <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded">
+                  <div className="text-sm font-medium text-blue-800 dark:text-blue-200">Overlap</div>
+                  <div className="text-lg font-bold text-blue-900 dark:text-blue-100">{conflict.overlapScore}</div>
+                  <div className="text-xs text-blue-600 dark:text-blue-300">{conflict.explanations.overlap}</div>
                 </div>
-                <div className="bg-purple-50 p-3 rounded">
-                  <div className="text-sm font-medium text-purple-800">Rarity</div>
-                  <div className="text-lg font-bold text-purple-900">{conflict.rarityScore}</div>
-                  <div className="text-xs text-purple-600">{conflict.explanations.rarity}</div>
+                <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded">
+                  <div className="text-sm font-medium text-purple-800 dark:text-purple-200">Rarity</div>
+                  <div className="text-lg font-bold text-purple-900 dark:text-purple-100">{conflict.rarityScore}</div>
+                  <div className="text-xs text-purple-600 dark:text-purple-300">{conflict.explanations.rarity}</div>
                 </div>
-                <div className="bg-green-50 p-3 rounded">
-                  <div className="text-sm font-medium text-green-800">Seniority</div>
-                  <div className="text-lg font-bold text-green-900">{conflict.seniorityScore}</div>
-                  <div className="text-xs text-green-600">{conflict.explanations.seniority}</div>
+                <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded">
+                  <div className="text-sm font-medium text-green-800 dark:text-green-200">Seniority</div>
+                  <div className="text-lg font-bold text-green-900 dark:text-green-100">{conflict.seniorityScore}</div>
+                  <div className="text-xs text-green-600 dark:text-green-300">{conflict.explanations.seniority}</div>
                 </div>
               </div>
               
               <div className="mb-4">
-                <div className="text-sm font-medium text-gray-700 mb-2">Summary:</div>
-                <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded">
+                <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Summary:</div>
+                <div className="text-sm text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 p-3 rounded">
                   {conflict.explanations.summary}
                 </div>
               </div>
               
               <div>
-                <div className="text-sm font-medium text-gray-700 mb-2">
+                <div className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
                   Affected Students ({conflict.conflictingStudentIds.length}):
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                   {conflict.conflictingStudentIds.slice(0, 9).map((stdId) => {
                     const student = getStudentInfo(stdId);
                     return (
-                      <div key={stdId} className="bg-gray-50 p-2 rounded text-sm">
-                        <div className="font-medium">{student?.name || 'Unknown'}</div>
-                        <div className="text-gray-500 text-xs">ID: {stdId}</div>
+                      <div key={stdId} className="bg-gray-50 dark:bg-gray-700 p-2 rounded text-sm">
+                        <div className="font-medium text-gray-900 dark:text-white">{student?.name || 'Unknown'}</div>
+                        <div className="text-gray-500 dark:text-gray-400 text-xs">ID: {stdId}</div>
                         {student?.expGradDate && (
-                          <div className="text-gray-500 text-xs">Grad: {student.expGradDate}</div>
+                          <div className="text-gray-500 dark:text-gray-400 text-xs">Grad: {student.expGradDate}</div>
                         )}
                       </div>
                     );
                   })}
                   {conflict.conflictingStudentIds.length > 9 && (
-                    <div className="bg-gray-100 p-2 rounded text-sm text-gray-600 text-center">
+                    <div className="bg-gray-100 dark:bg-gray-600 p-2 rounded text-sm text-gray-600 dark:text-gray-300 text-center">
                       +{conflict.conflictingStudentIds.length - 9} more students
                     </div>
                   )}
@@ -409,26 +411,32 @@ export default function ConflictsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Course Conflicts</h1>
-          <p className="mt-2 text-gray-600">
-            View students who are planning to take conflicting courses in the same semester
-          </p>
-        </div>
+    <ThemeProvider>
+      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
+          {/* Header */}
+          <div className="mb-8">
+            <div className="flex items-center justify-between">
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Course Conflicts</h1>
+                <p className="mt-2 text-gray-600 dark:text-gray-300">
+                  View students who are planning to take conflicting courses in the same semester
+                </p>
+              </div>
+              <ThemeToggle />
+            </div>
+          </div>
 
         {/* Semester Selector */}
         <div className="mb-6">
-          <label htmlFor="semester" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="semester" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Select Semester:
           </label>
           <select
             id="semester"
             value={selectedSemester}
             onChange={(e) => setSelectedSemester(e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+            className="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-800 text-gray-900 dark:text-white"
           >
             {semesters.map(sem => (
               <option key={sem} value={sem}>
@@ -441,14 +449,14 @@ export default function ConflictsPage() {
         {/* View Mode Toggle */}
         <div className="mb-6">
           <div className="flex items-center space-x-4">
-            <label className="block text-sm font-medium text-gray-700">View Mode:</label>
-            <div className="flex bg-gray-100 rounded-lg p-1">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">View Mode:</label>
+            <div className="flex bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
               <button
                 onClick={() => setViewMode('matrix')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   viewMode === 'matrix' 
-                    ? 'bg-white text-gray-900 shadow-sm' 
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' 
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
                 Matrix View
@@ -457,8 +465,8 @@ export default function ConflictsPage() {
                 onClick={() => setViewMode('list')}
                 className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                   viewMode === 'list' 
-                    ? 'bg-white text-gray-900 shadow-sm' 
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm' 
+                    : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                 }`}
               >
                 Detailed List
@@ -469,44 +477,44 @@ export default function ConflictsPage() {
 
         {/* Summary Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8 w-full">
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="text-2xl font-bold text-blue-600">{conflicts.length}</div>
-            <div className="text-sm text-gray-600">Total Conflicts</div>
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{conflicts.length}</div>
+            <div className="text-sm text-gray-600 dark:text-gray-300">Total Conflicts</div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="text-2xl font-bold text-green-600">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-green-600 dark:text-green-400">
               {totalStudentsAffected}
             </div>
-            <div className="text-sm text-gray-600">Students Affected</div>
+            <div className="text-sm text-gray-600 dark:text-gray-300">Students Affected</div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="text-2xl font-bold text-orange-600">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">
               {conflictsWithScores.length > 0 ? conflictsWithScores[0].totalScore.toFixed(1) : '0.0'}
             </div>
-            <div className="text-sm text-gray-600">Highest Score</div>
+            <div className="text-sm text-gray-600 dark:text-gray-300">Highest Score</div>
           </div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <div className="text-2xl font-bold text-purple-600">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">
               {conflictsWithScores.length > 0 ? 
                 (conflictsWithScores.reduce((sum, c) => sum + c.totalScore, 0) / conflictsWithScores.length).toFixed(1) : 
                 '0.0'
               }
             </div>
-            <div className="text-sm text-gray-600">Avg Score</div>
+            <div className="text-sm text-gray-600 dark:text-gray-300">Avg Score</div>
           </div>
         </div>
 
         {/* Conflicts Display */}
         {conflicts.length === 0 ? (
-          <div className="bg-white rounded-lg shadow p-8 text-center">
-            <div className="text-gray-500 text-lg">No conflicts found for {selectedSemester.toUpperCase()}</div>
-            <p className="text-gray-400 mt-2">All students have non-conflicting course plans</p>
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-8 text-center">
+            <div className="text-gray-500 dark:text-gray-400 text-lg">No conflicts found for {selectedSemester.toUpperCase()}</div>
+            <p className="text-gray-400 dark:text-gray-500 mt-2">All students have non-conflicting course plans</p>
           </div>
         ) : viewMode === 'matrix' ? (
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Course Conflicts Matrix</h3>
-              <p className="text-sm text-gray-600 mt-1">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Course Conflicts Matrix</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
                 Shows which courses have students planning to take both courses in the same semester
               </p>
             </div>
@@ -523,10 +531,10 @@ export default function ConflictsPage() {
             </div>
           </div>
         ) : (
-          <div className="bg-white rounded-lg shadow">
-            <div className="px-6 py-4 border-b border-gray-200">
-              <h3 className="text-lg font-semibold text-gray-900">Detailed Conflicts List</h3>
-              <p className="text-sm text-gray-600 mt-1">
+          <div className="bg-white dark:bg-gray-800 rounded-lg shadow">
+            <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Detailed Conflicts List</h3>
+              <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
                 Comprehensive view of all conflicts with scoring breakdown and affected students
               </p>
             </div>
@@ -538,11 +546,12 @@ export default function ConflictsPage() {
         )}
 
         {/* Footer */}
-        <div className="mt-12 text-center text-gray-500 text-sm">
+        <div className="mt-12 text-center text-gray-500 dark:text-gray-400 text-sm">
           <p>This is a temporary page for viewing course conflicts</p>
           <p>Data loaded from CSV files in the Resources folder</p>
         </div>
+        </div>
       </div>
-    </div>
+    </ThemeProvider>
   );
 }
