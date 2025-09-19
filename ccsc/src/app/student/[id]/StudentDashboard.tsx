@@ -10,6 +10,7 @@ import YearTabs from "./components/YearTabs";
 import SemesterColumn from "./components/SemesterColumn";
 import CreditSummary from "./components/CreditSummary";
 import AddCourseModal from "./components/AddCourseModal";
+import MotivationalBook from "./components/MotivationalDoor";
 import { Course } from "./components/CourseCard";
 import { studentDataService, UIStudent, UICourse } from "../../Data/studentDataService";
 
@@ -132,12 +133,31 @@ export default function StudentDashboard({ params }: { params: { id: string } })
 
   // Function to add a new course from modal
   const addCourse = (courseData: Omit<Course, 'id'>) => {
-    const newCourse: Course = {
-      id: Date.now(), // Simple ID generation
-      ...courseData
-    };
+    // Convert semester format from "Fall 2025" to "fa2025"
+    const semesterParts = courseData.semester.split(' ');
+    const semesterName = semesterParts[0].toLowerCase();
+    const year = semesterParts[1];
+    const semesterCode = semesterName.substring(0, 2); // "fall" -> "fa", "spring" -> "sp"
+    const formattedSemester = `${semesterCode}${year}`;
     
-    setCourses(prev => [...prev, newCourse]);
+    // Find the course ID from the available courses
+    const availableCourses = studentDataService.getAvailableCoursesForSemester(formattedSemester);
+    const selectedCourse = availableCourses.find(course => 
+      course.code === courseData.code && course.name === courseData.name
+    );
+    
+    if (selectedCourse) {
+      // Add to the data service (this will persist the course)
+      studentDataService.addPlannedCourse(params.id, selectedCourse.crsId, formattedSemester);
+      
+      // Reload the courses to reflect the new addition
+      const updatedCourses = studentDataService.getStudentCourses(params.id);
+      setCourses(updatedCourses);
+      
+      console.log(`Added course ${selectedCourse.crsId} for student ${params.id} in ${formattedSemester}`);
+    } else {
+      console.error('Could not find course in available courses:', courseData);
+    }
   };
 
   // Function to remove a course
@@ -214,16 +234,6 @@ export default function StudentDashboard({ params }: { params: { id: string } })
               {/* Two semesters */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <SemesterColumn
-                  title={`Fall ${studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear)}${isCurrentSemester(selectedYear, "Fall", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
-                  selectedYear={selectedYear}
-                  semesterLabel="Fall"
-                  courses={courses}
-                  isEditable={isYearEditable(selectedYear, "Fall", student.currentYear, student.currentSemester)}
-                  onAddCourse={() => openAddCourseModal(selectedYear, "Fall")}
-                  onRemoveCourse={removeCourse}
-                />
-
-                <SemesterColumn
                   title={`Spring ${studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear)}${isCurrentSemester(selectedYear, "Spring", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
                   selectedYear={selectedYear}
                   semesterLabel="Spring"
@@ -232,11 +242,31 @@ export default function StudentDashboard({ params }: { params: { id: string } })
                   onAddCourse={() => openAddCourseModal(selectedYear, "Spring")}
                   onRemoveCourse={removeCourse}
                 />
+
+                <SemesterColumn
+                  title={`Fall ${studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear)}${isCurrentSemester(selectedYear, "Fall", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
+                  selectedYear={selectedYear}
+                  semesterLabel="Fall"
+                  courses={courses}
+                  isEditable={isYearEditable(selectedYear, "Fall", student.currentYear, student.currentSemester)}
+                  onAddCourse={() => openAddCourseModal(selectedYear, "Fall")}
+                  onRemoveCourse={removeCourse}
+                />
               </div>
 
               <CreditSummary selectedYear={selectedYear} courses={courses} />
             </CardContent>
           </Card>
+
+          {/* Motivational Book */}
+          <div className="mt-8 flex justify-center">
+            <div className="w-full max-w-md">
+              <MotivationalBook 
+                currentSemester={student.currentSemester} 
+                currentYear={student.currentYear} 
+              />
+            </div>
+          </div>
         </TabsContent>
       </Tabs>
 
@@ -248,6 +278,9 @@ export default function StudentDashboard({ params }: { params: { id: string } })
           onAddCourse={addCourse}
           year={modalData.year}
           semester={modalData.semester}
+          availableCourses={studentDataService.getAvailableCoursesForSemester(
+            `${modalData.semester.toLowerCase().substring(0, 2)}${studentDataService.getCalendarYearForAcademicYear(params.id, modalData.year)}`
+          )}
         />
       )}
     </div>
