@@ -110,8 +110,26 @@ function analyzeStudentSeniority(
     conflictingStudentIds.forEach(stdId => {
         const student = students.find(s => s.stdId === stdId);
         if (student) {
-            const gradYear = parseInt(student.expGradDate);
-            const yearsUntilGrad = gradYear - currentYear;
+            // Parse graduation date (format: 'fa2025', 'sp2026', etc.)
+            const gradDate = student.expGradDate;
+            const gradYear = parseInt(gradDate.slice(-4));
+            const gradSeason = gradDate.slice(0, 2);
+            
+            // Calculate years until graduation (more precise)
+            let yearsUntilGrad = gradYear - currentYear;
+            if (gradSeason === 'sp' && gradYear === currentYear) {
+                // Spring graduation this year
+                yearsUntilGrad = 0;
+            } else if (gradSeason === 'fa' && gradYear === currentYear) {
+                // Fall graduation this year
+                yearsUntilGrad = 0;
+            } else if (gradSeason === 'sp' && gradYear === currentYear + 1) {
+                // Spring graduation next year
+                yearsUntilGrad = 0.5;
+            } else if (gradSeason === 'fa' && gradYear === currentYear + 1) {
+                // Fall graduation next year
+                yearsUntilGrad = 1;
+            }
             
             if (yearsUntilGrad <= 0) {
                 graduatingSeniors++;
@@ -179,20 +197,20 @@ export function calculateConflictScore(
         rarityExplanation = `both are standard courses`;
     }
     
-    // Calculate seniority impact
+    // Calculate seniority impact (further reduced scale)
     const seniorityAnalysis = analyzeStudentSeniority(conflictingStudentIds, students);
-    let seniorityScore = 1;
+    let seniorityScore = 0.2;
     
     if (seniorityAnalysis.graduatingSeniors >= 3) {
-        seniorityScore = 4;
+        seniorityScore = 1.0;
     } else if (seniorityAnalysis.graduatingSeniors >= 1 || seniorityAnalysis.nearGraduation >= 3) {
-        seniorityScore = 3;
+        seniorityScore = 0.7;
     } else if (seniorityAnalysis.nearGraduation >= 1) {
-        seniorityScore = 2;
+        seniorityScore = 0.4;
     }
     
-    // Calculate total weighted score
-    const totalScore = (overlapScore * 1.0) + (rarityScore * 1.5) + (seniorityScore * 2.0);
+    // Calculate total weighted score (further reduced multipliers)
+    const totalScore = (overlapScore * 0.5) + (rarityScore * 0.4) + (seniorityScore * 0.5);
     
     // Generate summary explanation
     const summary = `${overlapExplanation}; ${rarityExplanation}; ${seniorityAnalysis.seniorityReason}`;
@@ -221,11 +239,11 @@ export function calculateConflictScore(
  * 
  * The conflict scoring system evaluates course conflicts based on three key factors:
  * 
- * 1. OVERLAP SCORE (Weight: 1.0)
+ * 1. OVERLAP SCORE (Weight: 0.5)
  *    - Base score equals the number of students planning to take both courses
  *    - Higher overlap = higher conflict severity
  * 
- * 2. RARITY SCORE (Weight: 1.5)
+ * 2. RARITY SCORE (Weight: 0.4)
  *    - Evaluates how rare/specialized the conflicting courses are
  *    - Factors considered:
  *      * Very low enrollment (≤5 students)
@@ -234,12 +252,12 @@ export function calculateConflictScore(
  *      * Single-section courses with moderate enrollment
  *    - Score: 1 (standard) to 3 (both rare)
  * 
- * 3. SENIORITY SCORE (Weight: 2.0)
+ * 3. SENIORITY SCORE (Weight: 0.5)
  *    - Measures impact on students near graduation
  *    - Considers graduating seniors and near-graduation students
- *    - Score: 1 (no impact) to 4 (high senior impact)
+ *    - Score: 0.2 (no impact) to 1.0 (high senior impact)
  * 
- * TOTAL SCORE = (Overlap × 1.0) + (Rarity × 1.5) + (Seniority × 2.0)
+ * TOTAL SCORE = (Overlap × 0.5) + (Rarity × 0.4) + (Seniority × 0.5)
  * 
  * Each conflict includes detailed explanations for transparency and decision-making.
  */

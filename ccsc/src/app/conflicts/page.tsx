@@ -92,15 +92,15 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
                       <div className="group relative">
                         <div className={`w-8 h-8 rounded flex items-center justify-center cursor-pointer transition-colors ${
                           conflictScore ? 
-                            (conflictScore.totalScore >= 8 ? 'bg-red-200 hover:bg-red-300' : 
-                             conflictScore.totalScore >= 5 ? 'bg-orange-200 hover:bg-orange-300' : 
+                            (conflictScore.totalScore >= 2 ? 'bg-red-200 hover:bg-red-300' : 
+                             conflictScore.totalScore >= 1 ? 'bg-orange-200 hover:bg-orange-300' : 
                              'bg-yellow-200 hover:bg-yellow-300') : 
                           'bg-red-100 hover:bg-red-200'
                         }`}>
                           <span className={`font-semibold text-sm ${
                             conflictScore ? 
-                              (conflictScore.totalScore >= 8 ? 'text-red-700' : 
-                               conflictScore.totalScore >= 5 ? 'text-orange-700' : 
+                              (conflictScore.totalScore >= 2 ? 'text-red-700' : 
+                               conflictScore.totalScore >= 1 ? 'text-orange-700' : 
                                'text-yellow-700') : 
                               'text-red-600'
                           }`}>
@@ -184,21 +184,21 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
         <div className="flex flex-wrap items-center gap-6 text-sm">
           <div className="flex items-center space-x-2">
             <div className="w-4 h-4 bg-red-200 rounded flex items-center justify-center">
-              <span className="text-red-700 text-xs font-semibold">8+</span>
+              <span className="text-red-700 text-xs font-semibold">2+</span>
             </div>
-            <span className="text-gray-600">High severity (8+ score)</span>
+            <span className="text-gray-600">High severity (2+ score)</span>
           </div>
           <div className="flex items-center space-x-2">
             <div className="w-4 h-4 bg-orange-200 rounded flex items-center justify-center">
-              <span className="text-orange-700 text-xs font-semibold">5-7</span>
+              <span className="text-orange-700 text-xs font-semibold">1-2</span>
             </div>
-            <span className="text-gray-600">Medium severity (5-7 score)</span>
+            <span className="text-gray-600">Medium severity (1-2 score)</span>
           </div>
           <div className="flex items-center space-x-2">
             <div className="w-4 h-4 bg-yellow-200 rounded flex items-center justify-center">
-              <span className="text-yellow-700 text-xs font-semibold">1-4</span>
+              <span className="text-yellow-700 text-xs font-semibold">0.5-1</span>
             </div>
-            <span className="text-gray-600">Low severity (1-4 score)</span>
+            <span className="text-gray-600">Low severity (0.5-1 score)</span>
           </div>
           <div className="flex items-center space-x-2">
             <div className="w-4 h-4 bg-green-100 rounded flex items-center justify-center">
@@ -214,7 +214,7 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
           </div>
         </div>
         <div className="mt-3 text-xs text-gray-500">
-          <p><strong>Scoring:</strong> Overlap (×1.0) + Rarity (×1.5) + Seniority (×2.0) | Hover for details</p>
+          <p><strong>Scoring:</strong> Overlap (×0.5) + Rarity (×0.4) + Seniority (×0.5) | Hover for details</p>
         </div>
       </div>
     </div>
@@ -316,8 +316,8 @@ export default function ConflictsPage() {
                   </p>
                 </div>
                 <div className={`px-3 py-1 rounded-full text-sm font-semibold ${
-                  conflict.totalScore >= 8 ? 'bg-red-100 text-red-800' :
-                  conflict.totalScore >= 5 ? 'bg-orange-100 text-orange-800' :
+                  conflict.totalScore >= 2 ? 'bg-red-100 text-red-800' :
+                  conflict.totalScore >= 1 ? 'bg-orange-100 text-orange-800' :
                   'bg-yellow-100 text-yellow-800'
                 }`}>
                   Score: {conflict.totalScore}
