@@ -232,12 +232,18 @@ export default function StudentDashboard({ params }: { params: { id: string } })
         });
       
       // Get current student's planned courses (not enrolled)
+      console.log(`Total courses: ${courses.length}`);
+      console.log(`Courses to save:`, courses.filter(course => typeof course.id === 'string' && !course.id.startsWith('enrollment-')));
+      
       const plannedCourses = courses
         .filter(course => typeof course.id === 'string' && !course.id.startsWith('enrollment-'))
         .map(course => {
-          // Convert academic year to calendar year
-          const calendarYear = studentDataService.getCalendarYearForAcademicYear(params.id, course.year);
-          const semesterCode = course.semester.toLowerCase().substring(0, 2) + calendarYear;
+          // Extract semester code and year directly from the semester string (e.g., "Spring 2026" -> "sp2026")
+          const semesterParts = course.semester.split(' ');
+          const semesterName = semesterParts[0].toLowerCase();
+          const year = semesterParts[1];
+          const semesterCode = semesterName.substring(0, 2) + year; // "spring" -> "sp", "fall" -> "fa"
+          console.log(`Saving course: ${course.code} (${course.courseId}) for ${params.id} in ${semesterCode}`);
           return `'${course.courseId}','${params.id}','${semesterCode}'`;
         });
       

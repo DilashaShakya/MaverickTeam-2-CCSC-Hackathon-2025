@@ -112,7 +112,7 @@ export default function AddCourseModal({
             color: #000000 !important;
           }
           
-          /* Remove any blue highlights */
+          
           select option:checked:hover,
           select option:selected:hover {
             background-color: #f59e0b !important;
@@ -144,7 +144,7 @@ export default function AddCourseModal({
           <DialogTitle className="text-2xl font-bold text-black">
             Add New Course
           </DialogTitle>
-          <DialogDescription className="text-gray-600 text-lg">
+          <DialogDescription className ="text-gray-600 text-lg">
             Add a new course for {semester} {calendarYear}
           </DialogDescription>
         </DialogHeader>
