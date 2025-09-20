@@ -236,7 +236,9 @@ export default function ConflictsPage() {
   const [totalStudentsAffected, setTotalStudentsAffected] = useState(0);
   const [viewMode, setViewMode] = useState<'matrix' | 'list'>('matrix');
 
-  const semesters = ['sp2026', 'fa2025', 'sp2025', 'fa2024'];
+  const semesters = [
+    'sp2027', 'fa2026', 'sp2026', 'fa2025', 'sp2025', 'fa2024'
+  ];
 
   useEffect(() => {
     loadData();

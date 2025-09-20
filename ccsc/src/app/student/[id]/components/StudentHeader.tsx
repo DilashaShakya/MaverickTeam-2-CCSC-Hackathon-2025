@@ -11,7 +11,6 @@ import { useRouter } from "next/navigation";
 export default function StudentHeader({
   name,
   studentId,
-  major,
   expectedGraduation,
   totalCredits,
   requiredCredits,
@@ -20,7 +19,6 @@ export default function StudentHeader({
 }: {
   name: string;
   studentId: string;
-  major: string;
   expectedGraduation: string;
   totalCredits: number;
   requiredCredits: number;
@@ -43,7 +41,7 @@ export default function StudentHeader({
           </div>
           <div>
             <h1 className="text-2xl font-semibold text-slate-800">{name}</h1>
-            <p className="text-slate-600">{studentId} • {major}</p>
+            <p className="text-slate-600">{studentId}</p>
           </div>
         </div>
         <div className="flex items-center gap-4">
