@@ -11,8 +11,10 @@ import SemesterColumn from "./components/SemesterColumn";
 import CreditSummary from "./components/CreditSummary";
 import AddCourseModal from "./components/AddCourseModal";
 import MotivationalBook from "./components/MotivationalDoor";
+import ActionButtons from "./components/ActionButtons";
 import { Course } from "./components/CourseCard";
 import { studentDataService, UIStudent, UICourse } from "../../Data/studentDataService";
+import { useHistoryState } from "./hooks/useHistoryState";
 
 
 
@@ -95,7 +97,23 @@ function formatGraduationDate(expGradDate: string): string {
 
 export default function StudentDashboard({ params }: { params: { id: string } }) {
   const [student, setStudent] = useState<UIStudent | null>(null);
-  const [courses, setCourses] = useState<Course[]>([]);
+  const {
+    state: courses,
+    setState: setCourses,
+    undo: undoHistory,
+    redo: redoHistory,
+    canUndo,
+    canRedo
+  } = useHistoryState<Course[]>([]);
+
+  const undo = () => {
+    undoHistory();
+  };
+
+  const redo = () => {
+    redoHistory();
+  };
+  const [isSaving, setIsSaving] = useState(false);
   const [selectedYear, setSelectedYear] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalData, setModalData] = useState<{
@@ -177,7 +195,68 @@ export default function StudentDashboard({ params }: { params: { id: string } })
 
   // Function to remove a course
   const removeCourse = (courseId: string | number) => {
-    setCourses(prev => prev.filter(course => course.id !== courseId));
+    const updatedCourses = courses.filter(course => course.id !== courseId);
+    setCourses(updatedCourses);
+  };
+
+  // Function to save changes
+  const saveChanges = async () => {
+    try {
+      setIsSaving(true);
+      
+      // First, get the current planned.csv content
+      const currentDataResponse = await fetch('/api/csv/planned.csv');
+      if (!currentDataResponse.ok) {
+        throw new Error('Failed to fetch current data');
+      }
+      const currentData = await currentDataResponse.text();
+      
+      // Parse current CSV data
+      const [header, ...rows] = currentData.split('\n');
+      const otherStudentsData = rows
+        .filter(row => row.trim()) // Remove empty lines
+        .filter(row => {
+          const [, stdId] = row.split(',');
+          // Remove quotes and spaces to match the ID format
+          const cleanStdId = stdId.replace(/['\s]/g, '');
+          return cleanStdId !== params.id;
+        });
+      
+      // Get current student's planned courses (not enrolled)
+      const plannedCourses = courses
+        .filter(course => typeof course.id === 'string' && !course.id.startsWith('enrollment-'))
+        .map(course => {
+          // Convert academic year to calendar year
+          const calendarYear = studentDataService.getCalendarYearForAcademicYear(params.id, course.year);
+          const semesterCode = course.semester.toLowerCase().substring(0, 2) + calendarYear;
+          return `'${course.courseId}','${params.id}','${semesterCode}'`;
+        });
+      
+      // Combine data
+      const newData = [
+        'crs id,std id,sem', // Use exact header from file
+        ...otherStudentsData,
+        ...plannedCourses
+      ].filter(line => line.trim()).join('\n');
+      
+      // Save to planned.csv
+      const response = await fetch('/api/csv/planned.csv', {
+        method: 'PUT',
+        body: newData,
+        headers: {
+          'Content-Type': 'text/csv',
+        },
+      });
+      
+      if (!response.ok) {
+        throw new Error('Failed to save changes');
+      }
+    } catch (error) {
+      console.error('Error saving changes:', error);
+      // You might want to show an error toast here
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   // Show loading state
@@ -239,13 +318,25 @@ export default function StudentDashboard({ params }: { params: { id: string } })
         <TabsContent value="plan" className="space-y-8">
           <Card className="glassmorphism glassmorphism-hover">
             <CardHeader className="pb-6">
-              <CardTitle className="flex items-center gap-3 text-xl font-semibold text-black">
+              <div className="flex justify-between items-start">
+                <div>
+                  <CardTitle className="flex items-center gap-3 text-xl font-semibold text-black">
                 <div className="p-2 bg-yellow-100 rounded-lg">
-                  <Calendar className="w-5 h-5 text-black" />
-                </div>
+                      <Calendar className="w-5 h-5 text-black" />
+                    </div>
                 Academic Plan Overview
-              </CardTitle>
-              <CardDescription className="text-gray-600 mt-2">Your complete four-year course schedule with status tracking</CardDescription>
+                  </CardTitle>
+                  <CardDescription className="text-gray-600 mt-2">Your complete four-year course schedule with status tracking</CardDescription>
+                </div>
+                <ActionButtons
+                  onSave={saveChanges}
+                  onUndo={undo}
+                  onRedo={redo}
+                  canUndo={canUndo}
+                  canRedo={canRedo}
+                  isSaving={isSaving}
+                />
+              </div>
             </CardHeader>
 
             <CardContent>
@@ -453,6 +544,7 @@ export default function StudentDashboard({ params }: { params: { id: string } })
           availableCourses={studentDataService.getAvailableCoursesForSemester(
             `${modalData.semester.toLowerCase().substring(0, 2)}${studentDataService.getCalendarYearForAcademicYear(params.id, modalData.year)}`
           )}
+          existingCourses={courses}
         />
       )}
     </div>
