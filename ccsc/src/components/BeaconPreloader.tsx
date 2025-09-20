@@ -66,7 +66,7 @@ export default function BeaconPreloader({ onComplete, duration = 3000 }: Props) 
         {/* Switch Logo */}
         <div className="flex flex-col items-center space-y-4">
           <div 
-            className={`relative w-20 h-10 rounded-full transition-all duration-500 cursor-pointer ${
+            className={`relative w-20 h-10 rounded-full transition-all duration-500 cursor-pointer font-inter ${
               switchOn ? 'bg-yellow-400' : 'bg-blue-500'
             }`}
             onClick={() => setSwitchOn(!switchOn)}
