@@ -37,9 +37,12 @@ export default function LoginPage() {
       return;
     }
 
+    // Constants
+    const DEFAULT_PASSWORD = "password";
+    
     // For now, accept any password (default is "password")
-    if (formData.password !== "password") {
-      setErrors({ general: "Invalid password. Default password is 'password'" });
+    if (formData.password !== DEFAULT_PASSWORD) {
+      setErrors({ general: `Invalid password. Default password is '${DEFAULT_PASSWORD}'` });
       setSubmitting(false);
       return;
     }
@@ -286,7 +289,7 @@ export default function LoginPage() {
             <div className="text-xs text-gray-700 space-y-2">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-gray-800">Password:</span>
-                <code className="bg-gray-200/50 px-2 py-1 rounded text-xs font-mono">password</code>
+                <code className="bg-gray-200/50 px-2 py-1 rounded text-xs font-mono">{DEFAULT_PASSWORD}</code>
               </div>
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-gray-800">Student IDs:</span>

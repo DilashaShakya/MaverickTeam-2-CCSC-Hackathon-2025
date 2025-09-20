@@ -1,19 +1,8 @@
 import { parseAllCSVFilesFromPublic, ParsedData } from './csvParser';
-import { Student, Course, Planned, Offering } from './interfaces';
+import { Student, Course, Planned, Offering, Enrollment, Section } from './interfaces';
 
-// New interfaces for enrollment and section data
-interface Enrollment {
-  stdId: string;
-  secId: string;
-}
-
-interface Section {
-  secId: string;
-  deptCode: string;
-  crsNum: string;
-  secNum: string;
-  sem: string;
-}
+// Constants
+const REQUIRED_CREDITS_FOR_GRADUATION = 120;
 
 // Extended Course interface for UI
 export interface UICourse {
@@ -60,8 +49,8 @@ class StudentDataService {
       // Load section data
       await this.loadSectionData();
       
-      // Test current date calculation
-      const now = new Date('2025-09-20'); // Force September 2025
+      // Get current date for calculations
+      const now = new Date();
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth(); // 0..11
       // ✅ Spring = Jan-Jul (0-6); Fall = Aug-Dec (7-11)
@@ -88,7 +77,6 @@ class StudentDataService {
         }
       }
       
-      console.log(`Loaded ${this.enrollments.length} enrollments`);
     } catch (error) {
       console.error('Failed to load enrollment data:', error);
       throw error;
@@ -109,7 +97,6 @@ class StudentDataService {
         }
       }
       
-      console.log(`Loaded ${this.sections.length} sections`);
     } catch (error) {
       console.error('Failed to load section data:', error);
       throw error;
@@ -131,11 +118,7 @@ class StudentDataService {
   getStudentById(stdId: string): UIStudent | null {
     this.ensureInitialized();
     
-    console.log('Looking for student with ID:', stdId);
-    console.log('Available students:', this.data!.students.map(s => s.stdId));
-    
     const student = this.data!.students.find(s => s.stdId === stdId);
-    console.log('Found student:', student);
     if (!student) return null;
 
     // Get student's courses first to determine academic progression
@@ -144,22 +127,21 @@ class StudentDataService {
     // Calculate current academic year based on courses
     const { currentYear, currentSemester } = this.calculateCurrentAcademicStatus(studentCourses, stdId);
     
-    console.log(`Student ${stdId}: Current academic status - Year: ${currentYear}, Semester: ${currentSemester}`);
     
     // Only count credits from enrolled (completed or in-progress) courses, not planned ones
     const totalCredits = studentCourses
       .filter(course => course.status === "completed" || course.status === "in-progress")
       .reduce((sum, course) => sum + course.credits, 0);
     
-    // Assume 120 credits required for graduation
-    const requiredCredits = 120;
+    // Use constant for required credits
+    const requiredCredits = REQUIRED_CREDITS_FOR_GRADUATION;
     
     // Calculate degree progress based on credits completed divided by total required credits
     const degreeProgress = Math.min(100, (totalCredits / requiredCredits) * 100);
 
     // Calculate semesters left until graduation
     const { year: gradYear } = this.parseSemester(student.expGradDate);
-    const currentDate = new Date('2025-09-20'); // Force September 2025
+    const currentDate = new Date();
     const currentYearNum = currentDate.getFullYear();
     const currentMonth = currentDate.getMonth();
     const currentSemesterNum = currentMonth >= 7 ? "Fall" : "Spring";
@@ -249,16 +231,6 @@ class StudentDataService {
       matchingCodes.includes(offering.code.toLowerCase())
     );
     
-    console.log(`=== COURSE AVAILABILITY DEBUG ===`);
-    console.log(`Input semester: "${semester}"`);
-    console.log(`Extracted semester code: "${semesterCode}"`);
-    console.log(`Extracted year: ${year} (${year % 2 === 0 ? 'Even' : 'Odd'})`);
-    console.log(`Matching codes: [${matchingCodes.join(', ')}]`);
-    console.log(`Total offerings in database: ${this.data!.offerings.length}`);
-    console.log(`Found matching offerings: ${matchingOfferings.length}`);
-    console.log(`Matching offerings:`, matchingOfferings.map(o => `${o.crsId}:${o.code}`));
-    console.log(`All offerings:`, this.data!.offerings.map(o => `${o.crsId}:${o.code}`));
-    console.log(`================================`);
     
     for (const offering of matchingOfferings) {
       const course = this.data!.courses.find(c => c.crsId === offering.crsId);
@@ -296,9 +268,7 @@ class StudentDataService {
         sem: semester
       });
       
-      console.log(`Added planned course: ${crsId} for student ${stdId} in ${semester}`);
     } else {
-      console.log(`Course ${crsId} already planned for student ${stdId} in ${semester}`);
     }
   }
 
@@ -306,12 +276,6 @@ class StudentDataService {
   getCourseEnrollmentCount(crsId: string, semester: string, excludeStudentId?: string): number {
     this.ensureInitialized();
 
-    console.log(`\n=== ENROLLMENT COUNT DEBUG ===`);
-    console.log(`CourseId: ${crsId}, Semester: ${semester}, ExcludeStudent: ${excludeStudentId}`);
-
-    // Debug: Show all planned data for this course/semester
-    const allPlannedForCourse = this.data!.planned.filter(p => p.crsId === crsId && p.sem === semester);
-    console.log(`All planned entries for ${crsId} in ${semester}:`, allPlannedForCourse);
 
     // 1. Count students from planned courses (planned.csv)
     const plannedCount = this.data!.planned.filter(p => 
@@ -320,17 +284,13 @@ class StudentDataService {
       p.stdId !== excludeStudentId
     ).length;
 
-    console.log(`Planned count (excluding ${excludeStudentId}): ${plannedCount}`);
 
     // 2. Count students from enrollments (enrollment.csv + section.csv)
     const course = this.data!.courses.find(c => c.crsId === crsId);
     if (!course) {
-      console.log(`Course ${crsId} not found in courses data`);
-      console.log(`Available courses:`, this.data!.courses.map(c => `${c.crsId}: ${c.deptCode} ${c.crsNum}`));
       return plannedCount;
     }
 
-    console.log(`Found course: ${course.deptCode} ${course.crsNum} - ${course.title}`);
 
     // Find all sections that match this course and semester
     const matchingSections = this.sections.filter(section => 
@@ -339,7 +299,6 @@ class StudentDataService {
       section.sem === semester
     );
 
-    console.log(`Matching sections:`, matchingSections);
 
     // Count students enrolled in these sections
     const enrollmentCount = this.enrollments.filter(enrollment => {
@@ -352,39 +311,12 @@ class StudentDataService {
              enrollment.stdId !== excludeStudentId;
     }).length;
 
-    console.log(`Enrollment count (excluding ${excludeStudentId}): ${enrollmentCount}`);
 
     const total = plannedCount + enrollmentCount;
-    console.log(`TOTAL: ${total} (${plannedCount} planned + ${enrollmentCount} enrolled)`);
-    console.log(`=== END DEBUG ===\n`);
 
     return total;
   }
 
-  // Test method to verify enrollment counting
-  testEnrollmentCount(): void {
-    this.ensureInitialized();
-    
-    console.log("=== TESTING ENROLLMENT COUNT ===");
-    console.log("Data initialized:", !!this.getData());
-    console.log("Planned data length:", this.getData()?.planned?.length || 0);
-    console.log("Sections data length:", this.sections?.length || 0);
-    console.log("Enrollments data length:", this.enrollments?.length || 0);
-    
-    // Test Case 1: Course C012 in fa2025 (should have 4 students: S014, S016, S026, S020)
-    const test1 = this.getCourseEnrollmentCount('C012', 'fa2025', 'S014');
-    console.log(`Test 1 - C012 in fa2025 (excluding S014): Expected 3, Got ${test1}`);
-    
-    // Test Case 2: Course C003 in fa2025 (should have 3 students: S024, S028, S019)
-    const test2 = this.getCourseEnrollmentCount('C003', 'fa2025', 'S024');
-    console.log(`Test 2 - C003 in fa2025 (excluding S024): Expected 2, Got ${test2}`);
-    
-    // Test Case 3: Course C007 in sp2026 (should have 7 students)
-    const test3 = this.getCourseEnrollmentCount('C007', 'sp2026', 'S008');
-    console.log(`Test 3 - C007 in sp2026 (excluding S008): Expected 6, Got ${test3}`);
-    
-    console.log("=== END TESTING ===");
-  }
 
   getStudentCourses(stdId: string): UICourse[] {
     this.ensureInitialized();
@@ -399,7 +331,7 @@ class StudentDataService {
     const { year: gradYear } = this.parseSemester(student.expGradDate);
     
     // Get current date to determine course status
-    const now = new Date('2025-09-20'); // Force September 2025
+    const now = new Date();
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth();
     // ✅ Spring = Jan-Jul (0-6); Fall = Aug-Dec (7-11)
@@ -407,7 +339,6 @@ class StudentDataService {
     
     // 1. Get courses from enrollment/section data (actual enrollments)
     const studentEnrollments = this.enrollments.filter(e => e.stdId === stdId);
-    console.log(`Student ${stdId} has ${studentEnrollments.length} enrollments`);
     
     for (const enrollment of studentEnrollments) {
       // Find the section for this enrollment
@@ -437,41 +368,23 @@ class StudentDataService {
         // Calculate academic year
         const academicYear = adjustedYear - startYear + 1;
         
-        console.log(`Course Year Debug for ${stdId}:
-          Course: ${semester} ${actualYear}
-          Start Year: ${startYear}
-          Started in: ${startedInFall ? 'Fall' : 'Spring'}
-          Adjusted Year: ${adjustedYear}
-          Academic Year: ${academicYear}`);
-        
-        console.log(`Course Year Debug:
-          Course: ${semester} ${actualYear}
-          Start Year: ${startYear}
-          Adjusted Year: ${adjustedYear}
-          Academic Year: ${academicYear}`);
         
         // Simplified status logic: only past semesters = completed, everything else = planned
         let status: "completed" | "in-progress" | "planned" = "planned";
         
-        console.log(`Status Debug: Course ${actualYear}-${semester}, Current ${currentYear}-${currentSemester}`);
         
         if (actualYear < currentYear) {
           status = "completed";
-          console.log(`  → Completed: ${actualYear} < ${currentYear}`);
         } else if (actualYear > currentYear) {
           status = "planned";
-          console.log(`  → Planned: ${actualYear} > ${currentYear}`);
         } else {
           // Same calendar year - only past semesters are completed
           if (currentSemester === "Spring" && semester === "Fall") {
             status = "planned"; // Spring to Fall in same year = future
-            console.log(`  → Planned: Spring to Fall in same year`);
           } else if (currentSemester === "Fall" && semester === "Spring") {
             status = "completed"; // Fall to Spring in same year = past (Spring already happened)
-            console.log(`  → Completed: Fall to Spring in same year (Spring already happened)`);
           } else {
             status = "planned"; // Current semester and future = planned
-            console.log(`  → Planned: current/future semester`);
           }
         }
         
@@ -480,7 +393,6 @@ class StudentDataService {
         const courseName = `${section.deptCode} ${section.crsNum} - Section ${section.secNum}`;
         const credits = course.minHours ?? 3; // Use minHours from course data, fallback to 3
         
-        console.log(`Enrollment Course: ${courseCode}, Year: ${actualYear}, Semester: ${semester}, Status: ${status}`);
         
         const uiCourse = {
           id: `enrollment-${enrollment.secId}-${stdId}`,
@@ -494,14 +406,12 @@ class StudentDataService {
           semesterCode: section.sem
         };
         
-        console.log(`Created enrollment course:`, uiCourse);
         courses.push(uiCourse);
       }
     }
     
     // 2. Get planned courses from the original planned.csv data
     const plannedCourses = this.data!.planned.filter(p => p.stdId === stdId);
-    console.log(`Student ${stdId} has ${plannedCourses.length} planned courses`);
     
     for (const planned of plannedCourses) {
       const course = this.data!.courses.find(c => c.crsId === planned.crsId);
@@ -522,48 +432,29 @@ class StudentDataService {
         // Calculate academic year
         const academicYear = adjustedYear - startYear + 1;
         
-        console.log(`Course Year Debug for ${stdId}:
-          Course: ${semester} ${actualYear}
-          Start Year: ${startYear}
-          Started in: ${startedInFall ? 'Fall' : 'Spring'}
-          Adjusted Year: ${adjustedYear}
-          Academic Year: ${academicYear}`);
-        
-        console.log(`Course Year Debug:
-          Course: ${semester} ${actualYear}
-          Start Year: ${startYear}
-          Adjusted Year: ${adjustedYear}
-          Academic Year: ${academicYear}`);
         
         // Simplified status logic: only past semesters = completed, everything else = planned
         let status: "completed" | "in-progress" | "planned" = "planned";
         
-        console.log(`Status Debug: Course ${actualYear}-${semester}, Current ${currentYear}-${currentSemester}`);
         
         if (actualYear < currentYear) {
           status = "completed";
-          console.log(`  → Completed: ${actualYear} < ${currentYear}`);
         } else if (actualYear > currentYear) {
           status = "planned";
-          console.log(`  → Planned: ${actualYear} > ${currentYear}`);
         } else {
           // Same calendar year - only past semesters are completed
           if (currentSemester === "Spring" && semester === "Fall") {
             status = "planned"; // Spring to Fall in same year = future
-            console.log(`  → Planned: Spring to Fall in same year`);
           } else if (currentSemester === "Fall" && semester === "Spring") {
             status = "completed"; // Fall to Spring in same year = past (Spring already happened)
-            console.log(`  → Completed: Fall to Spring in same year (Spring already happened)`);
           } else {
             status = "planned"; // Current semester and future = planned
-            console.log(`  → Planned: current/future semester`);
           }
         }
         
         // Create course code from department and course number from course.csv
         const courseCode = `${course.deptCode} ${course.crsNum}`;
         
-        console.log(`Planned Course: ${course.title}, Code: ${courseCode}, Year: ${actualYear}, Semester: ${semester}, Status: ${status}`);
         
         const uiCourse = {
           id: `planned-${course.crsId}-${stdId}`,
@@ -577,7 +468,6 @@ class StudentDataService {
           semesterCode: planned.sem
         };
         
-        console.log(`Created planned course:`, uiCourse);
         courses.push(uiCourse);
       }
     }
@@ -611,7 +501,6 @@ class StudentDataService {
     // Parse graduation date to get the graduation year
     const { year: gradYear } = this.parseSemester(student.expGradDate);
     
-    console.log(`getCalendarYearForAcademicYear: stdId=${stdId}, academicYear=${academicYear}, gradYear=${gradYear}`);
     
     // Calculate calendar year based on graduation date and semester
     // Parse graduation semester
@@ -627,8 +516,6 @@ class StudentDataService {
     // Calculate calendar year based on academic year
     const calendarYear = startYear + academicYear - 1;
     
-    console.log(`Graduation: ${gradYear} ${gradSemester}, Started in ${startedInFall ? 'Fall' : 'Spring'}`);
-    console.log(`Start year: ${startYear}, Academic year: ${academicYear}, Calendar year: ${calendarYear}`);
     return calendarYear;
   }
 
@@ -644,17 +531,14 @@ class StudentDataService {
       return { currentYear: 1, currentSemester: "Fall" };
     }
     
-    // Override the current date for development/testing
-    const now = new Date('2025-09-20'); // Force September 2025
+    // Get current date for academic status calculation
+    const now = new Date();
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth(); // 0-11, where 0=Jan, 11=Dec
     
-    console.log(`Current date: ${now.toDateString()}, Year: ${currentYear}, Month: ${currentMonth}`);
     
     // ✅ Spring = Jan-Jul (0-6), Fall = Aug-Dec (7-11)
     const currentSemester: "Fall" | "Spring" = currentMonth >= 7 ? "Fall" : "Spring";
-    console.log(`Current semester determined as: ${currentSemester} (Month ${currentMonth} >= 7: ${currentMonth >= 7})`);
-    console.log(`DEBUG: Date.prototype.getMonth() test: new Date('2025-09-20').getMonth() = ${new Date('2025-09-20').getMonth()}`);
     
     // Get the specific student's graduation date to calculate academic year
     const student = this.data!.students.find(s => s.stdId === stdId);
@@ -673,29 +557,10 @@ class StudentDataService {
     // Calculate academic year based on how many years from start
     const academicYear = currentYear - startYear + 1;
     
-    console.log(`Academic Year Calculation:
-      Grad Year: ${gradYear} (${gradSemester})
-      Started in: ${startedInFall ? 'Fall' : 'Spring'}
-      Start Year: ${startYear}
-      Current Year: ${currentYear}
-      Academic Year: ${academicYear}`);
     
-    console.log(`Current date: ${currentYear}-${currentMonth + 1}, Current semester: ${currentSemester}, Academic year: ${academicYear}, Grad year: ${gradYear}`);
-    console.log(`Student ${stdId} graduation date: ${student.expGradDate}, parsed as: ${gradYear}`);
     
     const finalAcademicYear = Math.max(1, Math.min(4, academicYear));
-    console.log(`Final academic year for ${stdId}: ${finalAcademicYear}`);
     
-    // Special debugging for S002
-    if (stdId === 'S002') {
-      console.log(`=== S002 DEBUG ===`);
-      console.log(`Current date: ${currentYear}-${currentMonth + 1}`);
-      console.log(`Current semester: ${currentSemester}`);
-      console.log(`Graduation: ${student.expGradDate} (${gradYear})`);
-      console.log(`Academic year calculation: Started in ${startedInFall ? 'Fall' : 'Spring'} ${startYear}, Current Year ${currentYear} → Academic Year ${academicYear}`);
-      console.log(`Final academic year: ${finalAcademicYear}`);
-      console.log(`==================`);
-    }
     
     return { currentYear: finalAcademicYear, currentSemester };
   }

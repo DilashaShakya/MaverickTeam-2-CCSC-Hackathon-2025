@@ -78,8 +78,8 @@ export default function CourseCard({
                       {enrollmentCount === undefined 
                         ? "Loading enrollment data..."
                         : enrollmentCount === 0 
-                        ? "No students are taking this course this semester"
-                        : `${enrollmentCount} student${enrollmentCount === 1 ? '' : 's'} ${enrollmentCount === 1 ? 'is' : 'are'} taking this course this semester`
+                        ? "No other students are planning taking this course this semester"
+                        : `${enrollmentCount} student${enrollmentCount === 1 ? '' : 's'} ${enrollmentCount === 1 ? 'is' : 'are'} planning on taking this course this semester`
                       }
                     </p>
                     <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-black"></div>
