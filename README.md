@@ -88,8 +88,6 @@ ccsc/
 └── public/                 # Static assets
 ```
 
-## 🎨 Tech Stack
-
 - **Framework**: Next.js 15.5.3 with App Router
 - **UI Library**: React 19 with TypeScript
 - **Styling**: Tailwind CSS 4 with custom animations
@@ -106,35 +104,20 @@ ccsc/
 - **Credit Monitoring**: Track credit hours
 - **Graduation Timeline**: Visual countdown to graduation
 
-  <img width="1872" height="842" alt="image" src="https://github.com/user-attachments/assets/fe759aa5-d824-4f95-af8e-5cd7928d40dc" />
- <img width="614" height="943" alt="image" src="https://github.com/user-attachments/assets/5f23d582-ee52-4ee4-8f9a-d1bb233afa97" />
- <img width="1861" height="929" alt="image" src="https://github.com/user-attachments/assets/5955ea04-d4ad-43a7-9d0c-4947c75929e3" />
-<img width="1844" height="872" alt="image" src="https://github.com/user-attachments/assets/157e87ed-609c-429d-9aad-df7d440e5a6e" />
-<img width="1842" height="917" alt="image" src="https://github.com/user-attachments/assets/643c3c11-d629-45be-9e26-ea2e3e8b8faa" />
-<img width="748" height="553" alt="image" src="https://github.com/user-attachments/assets/83aa7e18-d3f6-4b63-a736-03c175fd865c" />
-
-
-<img width="1830" height="846" alt="Screenshot 2025-09-20 084845" src="https://github.com/user-attachments/assets/dbbd72ae-544a-40a4-8c80-fda059bfddc6" />
-
-<img width="1846" height="759" alt="image" src="https://github.com/user-attachments/assets/0eea8bbd-6b3f-484b-b8d0-738760db597e" />
-<img width="1840" height="887" alt="image" src="https://github.com/user-attachments/assets/bd956ae8-5869-4836-b266-5c3861f74e8d" />
-<img width="910" height="344" alt="image" src="https://github.com/user-attachments/assets/88722c70-abb7-4829-8a77-7bfecff633df" />
-
-<img width="1851" height="901" alt="image" src="https://github.com/user-attachments/assets/1abe8244-6b00-4804-b406-51de5804293a" />
-
-<img width="1895" height="479" alt="image" src="https://github.com/user-attachments/assets/dfa6075c-731f-4cf6-bba8-ede810257d39" />
-
-
 ### Advisor Dashboard
 - **Student Overview**: Access to all student academic plans
 - **Conflict Reports**: Detailed scheduling conflict breakdowns
 - **Statistic Reports**: Detailed student body, class, and semester statistic report
 
-  <img width="652" height="941" alt="image" src="https://github.com/user-attachments/assets/ace3282e-24ee-43a7-9cd8-bae26f222b25" />
-
 ### Analytics & Statistics
 - **Enrollment Trends**: Course popularity and capacity analysis
 - **Reporting Tools**: Generate comprehensive conflict reports
+
+## 📸 Screenshots
+
+The `Screenshots/` folder contains screenshots of the application's key features:
+
+## 🎨 Tech Stack
 
 ## 🔍 Data Management
 
