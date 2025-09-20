@@ -6,53 +6,68 @@ import { Card, CardContent } from "@/components/ui/card";
 export default function MotivationalBook({ studentName }: { studentName?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState("");
+  const [quoteSource, setQuoteSource] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const fetchQuote = async () => {
-    const fetchId = Math.random().toString(36).substr(2, 9);
-    
-    try {
-      console.log(`[${fetchId}] Fetching quote from API...`);
-      const timestamp = Date.now();
-      const res = await fetch(`/api/quote?_t=${timestamp}&id=${fetchId}`, { 
-        cache: "no-store",
-        headers: {
-          'Cache-Control': 'no-cache, no-store, must-revalidate',
-          'Pragma': 'no-cache',
-          'Expires': '0'
-        }
-      });
-      console.log(`[${fetchId}] Response status:`, res.status, 'ok:', res.ok);
-      
-      if (res.ok) {
-        const data = await res.json();
-        console.log(`[${fetchId}] Response data:`, data);
-        
-        if (data?.ok && data?.quote) {
-          console.log(`[${fetchId}] Success! Quote from ${data.source}:`, data.quote);
-          return data.quote;
-        } else {
-          console.log(`[${fetchId}] API returned data but no valid quote:`, data);
-          throw new Error('No valid quote in response');
-        }
-      } else {
-        console.log(`[${fetchId}] API response not ok, status:`, res.status);
-        throw new Error(`API returned status ${res.status}`);
-      }
-    } catch (error) {
-      console.log(`[${fetchId}] API fetch failed:`, error);
-      // Return a default study/success focused message if all APIs fail
-      return "📚 Success is the sum of small efforts repeated day in and day out. Keep studying, keep growing! 🎓";
+  // Curated collection of study and success quotes
+  const STUDY_QUOTES = [
+    {
+      quote: "Success is the sum of small efforts repeated day in and day out.",
+      source: "Study Motivation"
+    },
+    {
+      quote: "The future belongs to those who believe in the beauty of their dreams.",
+      source: "Eleanor Roosevelt"
+    },
+    {
+      quote: "Education is the passport to the future, for tomorrow belongs to those who prepare for it today.",
+      source: "Malcolm X"
+    },
+    {
+      quote: "The only way to do great work is to love what you do.",
+      source: "Steve Jobs"
+    },
+    {
+      quote: "Don't watch the clock; do what it does. Keep going.",
+      source: "Sam Levenson"
+    },
+    {
+      quote: "The expert in anything was once a beginner.",
+      source: "Helen Hayes"
+    },
+    {
+      quote: "Learning never exhausts the mind.",
+      source: "Leonardo da Vinci"
+    },
+    {
+      quote: "Success is not final, failure is not fatal: it is the courage to continue that counts.",
+      source: "Winston Churchill"
+    },
+    {
+      quote: "The capacity to learn is a gift; the ability to learn is a skill; the willingness to learn is a choice.",
+      source: "Brian Herbert"
+    },
+    {
+      quote: "Knowledge is power, but enthusiasm pulls the switch.",
+      source: "Ivern Ball"
     }
+  ];
+
+  const getRandomQuote = () => {
+    const randomQuote = STUDY_QUOTES[Math.floor(Math.random() * STUDY_QUOTES.length)];
+    return { quote: randomQuote.quote, source: randomQuote.source };
   };
 
-  const openBook = async () => {
+  const openBook = () => {
     // Clear previous quote and show loading
     setSelectedQuote("");
+    setQuoteSource("");
     setIsLoading(true);
     
-    const quote = await fetchQuote();
+    // Get a new random quote
+    const { quote, source } = getRandomQuote();
     setSelectedQuote(quote);
+    setQuoteSource(source);
     setIsOpen(true);
     setIsLoading(false);
   };
@@ -139,9 +154,14 @@ export default function MotivationalBook({ studentName }: { studentName?: string
                     <span className="text-xs font-medium">Loading wisdom...</span>
                   </div>
                 ) : (
-                  <p className="text-gray-700 text-sm font-normal leading-relaxed text-center">
-                    {selectedQuote}
-                  </p>
+                  <div className="space-y-2">
+                    <p className="text-gray-700 text-sm font-normal leading-relaxed text-center">
+                      {selectedQuote}
+                    </p>
+                    <p className="text-gray-500 text-xs italic text-center">
+                      - {quoteSource}
+                    </p>
+                  </div>
                 )}
               </div>
               
