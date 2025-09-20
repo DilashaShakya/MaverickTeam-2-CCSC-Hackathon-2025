@@ -8,7 +8,6 @@ import { Calendar, Lock } from "lucide-react";
 import StudentHeader from "./components/StudentHeader";
 import YearTabs from "./components/YearTabs";
 import SemesterColumn from "./components/SemesterColumn";
-import CreditSummary from "./components/CreditSummary";
 import AddCourseModal from "./components/AddCourseModal";
 import MotivationalBook from "./components/MotivationalDoor";
 import ActionButtons from "./components/ActionButtons";
@@ -40,8 +39,8 @@ function isYearEditable(academicYear: number, semester: "Fall" | "Spring", stude
   const now = new Date();
   const currentCalendarYear = now.getFullYear();
   const currentMonth = now.getMonth(); // 0-11, where 0=Jan, 11=Dec
-  // Spring: Jan-Aug (months 0-7), Fall: Aug-Dec (months 8-11)
-  const currentCalendarSemester: "Fall" | "Spring" = currentMonth <= 7 ? "Spring" : "Fall";
+  // Spring: Jan-Jul (months 0-6), Fall: Aug-Dec (months 7-11)
+  const currentCalendarSemester: "Fall" | "Spring" = currentMonth >= 7 ? "Fall" : "Spring";
   
   // Debug: Show what the system thinks the current date is
   console.log(`Current date: ${now.toDateString()}, Year: ${currentCalendarYear}, Month: ${currentMonth}, Semester: ${currentCalendarSemester}`);
@@ -63,13 +62,12 @@ function isYearEditable(academicYear: number, semester: "Fall" | "Spring", stude
   // For current calendar year, only current and future semesters are editable
   if (calendarYear === currentCalendarYear) {
     if (currentCalendarSemester === "Fall") {
-      // If currently in Fall (Aug-Dec), only Fall (current) is editable, Spring is past
-      const editable = semester === "Fall";
-      console.log(`  -> Current calendar year, Fall semester (Aug-Dec), ${semester} semester: ${editable ? 'editable' : 'not editable (Spring already passed)'}`);
-      return editable;
+      // If currently in Fall (Aug-Dec), both Fall (current) and Spring (future) are editable
+      console.log(`  -> Current calendar year, Fall semester (Aug-Dec), ${semester} semester: editable`);
+      return true;
     } else if (currentCalendarSemester === "Spring") {
-      // If currently in Spring (Jan-Aug), both Spring (current) and Fall (future) are editable
-      console.log(`  -> Current calendar year, Spring semester (Jan-Aug), ${semester} semester: editable`);
+      // If currently in Spring (Jan-Jul), both Spring (current) and Fall (future) are editable
+      console.log(`  -> Current calendar year, Spring semester (Jan-Jul), ${semester} semester: editable`);
       return true;
     }
   }
@@ -93,6 +91,17 @@ function formatGraduationDate(expGradDate: string): string {
   const [, semester, year] = match;
   const semesterName = semester === 'fa' ? 'Fall' : 'Spring';
   return `${semesterName} ${year}`;
+}
+
+// Helper function to determine if a student starts in Fall semester
+function startsInFallSemester(expGradDate: string): boolean {
+  const match = expGradDate.match(/(fa|sp)(\d{4})/);
+  if (!match) return true; // Default to Fall if can't determine
+  
+  const [, semester] = match;
+  // If graduating in Fall, they started in Spring (and vice versa)
+  // Because a 4-year program is 8 semesters
+  return semester === 'sp'; // Spring graduation means Fall start
 }
 
 export default function StudentDashboard({ params }: { params: { id: string } }) {
@@ -389,30 +398,66 @@ export default function StudentDashboard({ params }: { params: { id: string } })
 
               {/* Two semesters */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <SemesterColumn
-                  title={`Spring ${studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear)}${isCurrentSemester(selectedYear, "Spring", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
-                  selectedYear={selectedYear}
-                  semesterLabel="Spring"
-                  courses={courses}
-                  isEditable={isYearEditable(selectedYear, "Spring", params.id)}
-                  onAddCourse={() => openAddCourseModal(selectedYear, "Spring")}
-                  onRemoveCourse={removeCourse}
-                  currentStudentId={params.id}
-                />
-
-                <SemesterColumn
-                  title={`Fall ${studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear)}${isCurrentSemester(selectedYear, "Fall", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
-                  selectedYear={selectedYear}
-                  semesterLabel="Fall"
-                  courses={courses}
-                  isEditable={isYearEditable(selectedYear, "Fall", params.id)}
-                  onAddCourse={() => openAddCourseModal(selectedYear, "Fall")}
-                  onRemoveCourse={removeCourse}
-                  currentStudentId={params.id}
-                />
+                {(() => {
+                  const baseYear = studentDataService.getCalendarYearForAcademicYear(params.id, selectedYear);
+                  
+                  if (startsInFallSemester(student.expGradDate)) {
+                    // Fall -> Spring order
+                    return (
+                      <>
+                        <SemesterColumn
+                          title={`Fall ${baseYear}${isCurrentSemester(selectedYear, "Fall", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
+                          selectedYear={selectedYear}
+                          semesterLabel="Fall"
+                          courses={courses}
+                          isEditable={isYearEditable(selectedYear, "Fall", params.id)}
+                          onAddCourse={() => openAddCourseModal(selectedYear, "Fall")}
+                          onRemoveCourse={removeCourse}
+                          currentStudentId={params.id}
+                        />
+                        <SemesterColumn
+                          title={`Spring ${baseYear + 1}${isCurrentSemester(selectedYear, "Spring", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
+                          selectedYear={selectedYear}
+                          semesterLabel="Spring"
+                          courses={courses}
+                          isEditable={isYearEditable(selectedYear, "Spring", params.id)}
+                          onAddCourse={() => openAddCourseModal(selectedYear, "Spring")}
+                          onRemoveCourse={removeCourse}
+                          currentStudentId={params.id}
+                        />
+                      </>
+                    );
+                  } else {
+                    // Spring -> Fall order
+                    return (
+                      <>
+                        <SemesterColumn
+                          title={`Spring ${baseYear}${isCurrentSemester(selectedYear, "Spring", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
+                          selectedYear={selectedYear}
+                          semesterLabel="Spring"
+                          courses={courses}
+                          isEditable={isYearEditable(selectedYear, "Spring", params.id)}
+                          onAddCourse={() => openAddCourseModal(selectedYear, "Spring")}
+                          onRemoveCourse={removeCourse}
+                          currentStudentId={params.id}
+                        />
+                        <SemesterColumn
+                          title={`Fall ${baseYear}${isCurrentSemester(selectedYear, "Fall", student.currentYear, student.currentSemester) ? " (In Progress)" : ""}`}
+                          selectedYear={selectedYear}
+                          semesterLabel="Fall"
+                          courses={courses}
+                          isEditable={isYearEditable(selectedYear, "Fall", params.id)}
+                          onAddCourse={() => openAddCourseModal(selectedYear, "Fall")}
+                          onRemoveCourse={removeCourse}
+                          currentStudentId={params.id}
+                        />
+                      </>
+                    );
+                  }
+                })()}
               </div>
 
-              <CreditSummary selectedYear={selectedYear} courses={courses} />
+              {/* Credit summary removed as it's redundant with the course cards */}
             </CardContent>
           </Card>
 

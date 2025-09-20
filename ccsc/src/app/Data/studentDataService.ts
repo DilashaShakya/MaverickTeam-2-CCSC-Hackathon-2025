@@ -63,11 +63,12 @@ class StudentDataService {
       await this.loadSectionData();
       
       // Test current date calculation
-      const now = new Date();
+      const now = new Date('2025-09-20'); // Force September 2025
       const currentYear = now.getFullYear();
       const currentMonth = now.getMonth(); // 0..11
-      // ✅ Spring = Jan–May (0..4); Fall = Jun–Dec (5..11)
-      const expectedSemester = currentMonth <= 4 ? 'Spring' : 'Fall';
+      // ✅ Spring = Jan-Jul (0-6); Fall = Aug-Dec (7-11)
+      const expectedSemester = currentMonth >= 7 ? 'Fall' : 'Spring';
+      console.log(`DEBUG: Initialize - Month ${currentMonth} >= 7: ${currentMonth >= 7}`);
 
       console.log(`=== CURRENT DATE TEST ===`);
       console.log(`Current date: ${now.toDateString()}`);
@@ -157,21 +158,23 @@ class StudentDataService {
     
     console.log(`Student ${stdId}: Current academic status - Year: ${currentYear}, Semester: ${currentSemester}`);
     
-    const totalCredits = studentCourses.reduce((sum, course) => sum + course.credits, 0);
+    // Only count credits from enrolled (completed or in-progress) courses, not planned ones
+    const totalCredits = studentCourses
+      .filter(course => course.status === "completed" || course.status === "in-progress")
+      .reduce((sum, course) => sum + course.credits, 0);
     
     // Assume 120 credits required for graduation
     const requiredCredits = 120;
     
-    // Calculate degree progress based on academic year (not credits)
-    // Year 1 = 25%, Year 2 = 50%, Year 3 = 75%, Year 4 = 99% (graduation year)
-    const degreeProgress = currentYear === 4 ? 99 : (currentYear / 4) * 100;
+    // Calculate degree progress based on credits completed divided by total required credits
+    const degreeProgress = Math.min(100, (totalCredits / requiredCredits) * 100);
 
     // Calculate semesters left until graduation
     const { year: gradYear } = this.parseSemester(student.expGradDate);
-    const currentDate = new Date();
+    const currentDate = new Date('2025-09-20'); // Force September 2025
     const currentYearNum = currentDate.getFullYear();
     const currentMonth = currentDate.getMonth();
-    const currentSemesterNum = currentMonth <= 4 ? "Spring" : "Fall";
+    const currentSemesterNum = currentMonth >= 7 ? "Fall" : "Spring";
     
     let semestersLeft = 0;
     if (currentYearNum < gradYear) {
@@ -408,11 +411,11 @@ class StudentDataService {
     const { year: gradYear } = this.parseSemester(student.expGradDate);
     
     // Get current date to determine course status
-    const now = new Date();
+    const now = new Date('2025-09-20'); // Force September 2025
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth();
-    // ✅ Spring = Jan–May (0..4); Fall = Jun–Dec (5..11)
-    const currentSemester: "Fall" | "Spring" = currentMonth <= 4 ? "Spring" : "Fall";
+    // ✅ Spring = Jan-Jul (0-6); Fall = Aug-Dec (7-11)
+    const currentSemester: "Fall" | "Spring" = currentMonth >= 7 ? "Fall" : "Spring";
     
     // 1. Get courses from enrollment/section data (actual enrollments)
     const studentEnrollments = this.enrollments.filter(e => e.stdId === stdId);
@@ -433,9 +436,31 @@ class StudentDataService {
         // Parse semester from section data (e.g., "sp2025", "fa2024")
         const { year: actualYear, semester } = this.parseSemester(section.sem);
         
-        // Calculate academic year based on graduation date
-        const yearsRemaining = gradYear - actualYear;
-        const academicYear = 4 - yearsRemaining;
+        // Calculate academic year based on start year and semester
+        const { semester: gradSemester } = this.parseSemester(student.expGradDate);
+        const startedInFall = gradSemester === "Spring"; // Spring graduation means Fall start
+        const startYear = startedInFall ? gradYear - 4 : gradYear - 3;
+        
+        // For Fall-start students (Spring graduation), Spring semester should be grouped with previous Fall
+        const adjustedYear = startedInFall && semester === "Spring"
+            ? actualYear - 1  // Spring semester gets grouped with previous Fall
+            : actualYear;     // Fall semester uses actual year
+        
+        // Calculate academic year
+        const academicYear = adjustedYear - startYear + 1;
+        
+        console.log(`Course Year Debug for ${stdId}:
+          Course: ${semester} ${actualYear}
+          Start Year: ${startYear}
+          Started in: ${startedInFall ? 'Fall' : 'Spring'}
+          Adjusted Year: ${adjustedYear}
+          Academic Year: ${academicYear}`);
+        
+        console.log(`Course Year Debug:
+          Course: ${semester} ${actualYear}
+          Start Year: ${startYear}
+          Adjusted Year: ${adjustedYear}
+          Academic Year: ${academicYear}`);
         
         // Simplified status logic: only past semesters = completed, everything else = planned
         let status: "completed" | "in-progress" | "planned" = "planned";
@@ -465,7 +490,7 @@ class StudentDataService {
         // Create course code from department and course number
         const courseCode = `${section.deptCode} ${section.crsNum}`;
         const courseName = `${section.deptCode} ${section.crsNum} - Section ${section.secNum}`;
-        const credits = 3; // Standard credits
+        const credits = course.minHours ?? 3; // Use minHours from course data, fallback to 3
         
         console.log(`Enrollment Course: ${courseCode}, Year: ${actualYear}, Semester: ${semester}, Status: ${status}`);
         
@@ -496,9 +521,31 @@ class StudentDataService {
       if (course) {
         const { year: actualYear, semester } = this.parseSemester(planned.sem);
         
-        // Calculate academic year based on graduation date
-        const yearsRemaining = gradYear - actualYear;
-        const academicYear = 4 - yearsRemaining;
+        // Calculate academic year based on start year and semester
+        const { semester: gradSemester } = this.parseSemester(student.expGradDate);
+        const startedInFall = gradSemester === "Spring"; // Spring graduation means Fall start
+        const startYear = startedInFall ? gradYear - 4 : gradYear - 3;
+        
+        // For Fall-start students (Spring graduation), Spring semester should be grouped with previous Fall
+        const adjustedYear = startedInFall && semester === "Spring"
+            ? actualYear - 1  // Spring semester gets grouped with previous Fall
+            : actualYear;     // Fall semester uses actual year
+        
+        // Calculate academic year
+        const academicYear = adjustedYear - startYear + 1;
+        
+        console.log(`Course Year Debug for ${stdId}:
+          Course: ${semester} ${actualYear}
+          Start Year: ${startYear}
+          Started in: ${startedInFall ? 'Fall' : 'Spring'}
+          Adjusted Year: ${adjustedYear}
+          Academic Year: ${academicYear}`);
+        
+        console.log(`Course Year Debug:
+          Course: ${semester} ${actualYear}
+          Start Year: ${startYear}
+          Adjusted Year: ${adjustedYear}
+          Academic Year: ${academicYear}`);
         
         // Simplified status logic: only past semesters = completed, everything else = planned
         let status: "completed" | "in-progress" | "planned" = "planned";
@@ -578,11 +625,22 @@ class StudentDataService {
     
     console.log(`getCalendarYearForAcademicYear: stdId=${stdId}, academicYear=${academicYear}, gradYear=${gradYear}`);
     
-    // Calculate calendar year based on graduation date
-    // If graduating in Fall 2026 and we want Year 1, that would be Fall 2023
-    // So: calendarYear = gradYear - 4 + academicYear
-    const calendarYear = gradYear - 4 + academicYear;
-    console.log(`Calculated calendar year: ${calendarYear}`);
+    // Calculate calendar year based on graduation date and semester
+    // Parse graduation semester
+    const { semester: gradSemester } = this.parseSemester(student.expGradDate);
+    
+    // If graduating in Fall, they started in Spring (and vice versa)
+    // Because a 4-year program is 8 semesters
+    const startedInFall = gradSemester === "Spring";
+    
+    // Calculate start year based on graduation year and whether they started in Fall or Spring
+    const startYear = startedInFall ? gradYear - 4 : gradYear - 3;
+    
+    // Calculate calendar year based on academic year
+    const calendarYear = startYear + academicYear - 1;
+    
+    console.log(`Graduation: ${gradYear} ${gradSemester}, Started in ${startedInFall ? 'Fall' : 'Spring'}`);
+    console.log(`Start year: ${startYear}, Academic year: ${academicYear}, Calendar year: ${calendarYear}`);
     return calendarYear;
   }
 
@@ -598,16 +656,17 @@ class StudentDataService {
       return { currentYear: 1, currentSemester: "Fall" };
     }
     
-    // Get current date
-    const now = new Date();
+    // Override the current date for development/testing
+    const now = new Date('2025-09-20'); // Force September 2025
     const currentYear = now.getFullYear();
     const currentMonth = now.getMonth(); // 0-11, where 0=Jan, 11=Dec
     
     console.log(`Current date: ${now.toDateString()}, Year: ${currentYear}, Month: ${currentMonth}`);
     
-    // ✅ Spring = Jan–May (0..4), Fall = Jun–Dec (5..11)
-    const currentSemester: "Fall" | "Spring" = currentMonth <= 4 ? "Spring" : "Fall";
-    console.log(`Current semester determined as: ${currentSemester}`);
+    // ✅ Spring = Jan-Jul (0-6), Fall = Aug-Dec (7-11)
+    const currentSemester: "Fall" | "Spring" = currentMonth >= 7 ? "Fall" : "Spring";
+    console.log(`Current semester determined as: ${currentSemester} (Month ${currentMonth} >= 7: ${currentMonth >= 7})`);
+    console.log(`DEBUG: Date.prototype.getMonth() test: new Date('2025-09-20').getMonth() = ${new Date('2025-09-20').getMonth()}`);
     
     // Get the specific student's graduation date to calculate academic year
     const student = this.data!.students.find(s => s.stdId === stdId);
@@ -616,8 +675,22 @@ class StudentDataService {
     }
     
     const { year: gradYear } = this.parseSemester(student.expGradDate);
-    const yearsRemaining = gradYear - currentYear;
-    const academicYear = 4 - yearsRemaining;
+    // Calculate academic year based on current date and graduation date
+    const { semester: gradSemester } = this.parseSemester(student.expGradDate);
+    const startedInFall = gradSemester === "Spring"; // Spring graduation means Fall start
+    
+    // Calculate start year based on graduation year and whether they started in Fall or Spring
+    const startYear = startedInFall ? gradYear - 4 : gradYear - 3;
+    
+    // Calculate academic year based on how many years from start
+    const academicYear = currentYear - startYear + 1;
+    
+    console.log(`Academic Year Calculation:
+      Grad Year: ${gradYear} (${gradSemester})
+      Started in: ${startedInFall ? 'Fall' : 'Spring'}
+      Start Year: ${startYear}
+      Current Year: ${currentYear}
+      Academic Year: ${academicYear}`);
     
     console.log(`Current date: ${currentYear}-${currentMonth + 1}, Current semester: ${currentSemester}, Academic year: ${academicYear}, Grad year: ${gradYear}`);
     console.log(`Student ${stdId} graduation date: ${student.expGradDate}, parsed as: ${gradYear}`);
@@ -631,7 +704,7 @@ class StudentDataService {
       console.log(`Current date: ${currentYear}-${currentMonth + 1}`);
       console.log(`Current semester: ${currentSemester}`);
       console.log(`Graduation: ${student.expGradDate} (${gradYear})`);
-      console.log(`Academic year calculation: ${gradYear} - ${currentYear} = ${yearsRemaining} years remaining → Academic Year ${academicYear} (4 - ${yearsRemaining})`);
+      console.log(`Academic year calculation: Started in ${startedInFall ? 'Fall' : 'Spring'} ${startYear}, Current Year ${currentYear} → Academic Year ${academicYear}`);
       console.log(`Final academic year: ${finalAcademicYear}`);
       console.log(`==================`);
     }
