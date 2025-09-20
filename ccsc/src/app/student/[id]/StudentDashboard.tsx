@@ -310,7 +310,7 @@ export default function StudentDashboard({ params }: { params: { id: string } })
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
-            Course Catalog
+            Course List
           </TabsTrigger>
         </TabsList>
 
@@ -343,12 +343,6 @@ export default function StudentDashboard({ params }: { params: { id: string } })
               <div className="mb-8">
                 <div className="flex items-center justify-between mb-3">
                   <h4 className="text-sm font-medium text-gray-700">Academic Progress</h4>
-                  <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-full border border-gray-300 bg-white flex items-center justify-center relative overflow-hidden">
-                      <div className="absolute inset-0 bg-yellow-400" style={{clipPath: 'polygon(0 0, 50% 0, 50% 100%, 0 100%)'}}></div>
-                      <div className="absolute inset-0 bg-black" style={{clipPath: 'polygon(50% 0, 100% 0, 100% 100%, 50% 100%)'}}></div>
-                    </div>
-                  </div>
                 </div>
                 <div className="relative">
                   <div className="w-full h-6 bg-gray-100 rounded-full overflow-hidden" style={{
@@ -470,7 +464,7 @@ export default function StudentDashboard({ params }: { params: { id: string } })
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
                   </svg>
                 </div>
-                Course Catalog
+                Course List
               </CardTitle>
               <CardDescription className="text-gray-600 mt-2">Complete list of all courses you have taken or plan to take</CardDescription>
             </CardHeader>

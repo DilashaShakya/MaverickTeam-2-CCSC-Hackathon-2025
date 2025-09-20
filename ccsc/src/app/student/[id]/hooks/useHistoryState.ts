@@ -12,17 +12,30 @@ export function useHistoryState<T>(initialState: T) {
     present: initialState,
     future: [],
   });
+  const [isInitialized, setIsInitialized] = useState(false);
 
   const canUndo = state.past.length > 0;
   const canRedo = state.future.length > 0;
 
   const updateState = useCallback((newState: T) => {
-    setState(prev => ({
-      past: [...prev.past, prev.present],
-      present: newState,
-      future: [],
-    }));
-  }, []);
+    setState(prev => {
+      // Don't add to history if this is the first real data load
+      if (!isInitialized) {
+        setIsInitialized(true);
+        return {
+          past: [],
+          present: newState,
+          future: [],
+        };
+      }
+      
+      return {
+        past: [...prev.past, prev.present],
+        present: newState,
+        future: [],
+      };
+    });
+  }, [isInitialized]);
 
   const undo = useCallback(() => {
     setState(prev => {

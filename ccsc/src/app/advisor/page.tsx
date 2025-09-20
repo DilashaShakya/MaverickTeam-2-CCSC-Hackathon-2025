@@ -127,42 +127,6 @@ export default function AdvisorDashboard() {
             </Button>
           </div>
         </div>
-        
-        {/* Progress Bar with Circle */}
-        <div className="mb-6">
-          <div className="flex items-center justify-end mb-3">
-            <div className="w-8 h-8 rounded-full border border-gray-300 bg-white flex items-center justify-center relative overflow-hidden">
-              <div className="absolute inset-0 bg-blue-400" style={{clipPath: 'polygon(0 0, 50% 0, 50% 100%, 0 100%)'}}></div>
-              <div className="absolute inset-0 bg-black" style={{clipPath: 'polygon(50% 0, 100% 0, 100% 100%, 50% 100%)'}}></div>
-            </div>
-          </div>
-          <div className="relative">
-            <div className="w-full h-6 bg-gray-100 rounded-full overflow-hidden" style={{
-              backgroundImage: `repeating-linear-gradient(
-                45deg,
-                transparent,
-                transparent 4px,
-                rgba(0,0,0,0.05) 4px,
-                rgba(0,0,0,0.05) 8px
-              )`
-            }}>
-              <div 
-                className="h-full bg-gray-200 rounded-full transition-all duration-500"
-                style={{
-                  width: `60%`,
-                  backgroundImage: `repeating-linear-gradient(
-                    45deg,
-                    transparent,
-                    transparent 4px,
-                    rgba(0,0,0,0.05) 4px,
-                    rgba(0,0,0,0.05) 8px
-                  )`
-                }}
-              >
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div className="space-y-8">

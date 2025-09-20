@@ -47,14 +47,14 @@ export default function StudentHeader({
         <div className="flex items-center gap-6">
           <div className="text-right">
             <p className="text-sm text-gray-500">Expected Graduation</p>
-            <p className="font-semibold text-black flex items-center gap-2">
+            <div className="font-semibold text-black flex items-center gap-2">
               <div className="w-4 h-4 bg-yellow-100 rounded-full flex items-center justify-center">
                 <svg className="w-2.5 h-2.5 text-black" fill="currentColor" viewBox="0 0 8 8">
                   <circle cx="4" cy="4" r="3"/>
                 </svg>
               </div>
               {expectedGraduation}
-            </p>
+            </div>
           </div>
           <Button
             onClick={handleSignOut}
