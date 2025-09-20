@@ -1,4 +1,4 @@
-# CCSC Academic Management System
+# Beacon - Your Academic Advising Tool
 
 A comprehensive academic planning and management system built for the CCSC Hackathon. This Next.js application provides tools for students and advisors to manage course planning, track academic progress, and analyze scheduling conflicts.
 
@@ -127,5 +127,3 @@ The application features a sophisticated conflict detection system that analyzes
 - **Rarity Score**: Impact on students taking rare or limited courses  
 - **Seniority Score**: Priority weighting for graduating seniors
 - **Total Impact**: Comprehensive conflict severity assessment
-
-This project was developed for the CCSC Hackathon
