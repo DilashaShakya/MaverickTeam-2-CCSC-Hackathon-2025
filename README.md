@@ -1,46 +1,131 @@
-# Getting Started with Create React App
+# CCSC Academic Management System
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A comprehensive academic planning and management system built for the CCSC Hackathon. This Next.js application provides tools for students and advisors to manage course planning, track academic progress, and analyze scheduling conflicts.
 
-## Available Scripts
+## 🎯 Project Overview
 
-In the project directory, you can run:
+The CCSC Academic Management System is designed to streamline the academic planning process for educational institutions. It features role-based access for students and advisors, interactive course planning tools, and advanced conflict detection algorithms.
 
-### `npm start`
+### Key Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+- **🎓 Student Dashboard**: Interactive academic planning with drag-and-drop course management
+- **👨‍🏫 Advisor Portal**: Comprehensive oversight tools and conflict analysis
+- **📊 Statistics & Analytics**: Detailed reporting on course enrollment and conflicts
+- **⚡ Real-time Conflict Detection**: Advanced algorithms to identify scheduling conflicts
+- **📱 Responsive Design**: Modern UI with glassmorphism effects and mobile support
+- **🔄 Undo/Redo System**: Full history management for course planning changes
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## 🚀 Getting Started
 
-### `npm test`
+### Prerequisites
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+- Node.js 18+ 
+- npm
 
-### `npm run build`
+### Installation
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd CCSC-Hackathon/ccsc
+   ```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+3. **Start the development server**
+   ```bash
+   npm run dev
+   ```
 
-### `npm run eject`
+4. **Open your browser**
+   Navigate to [http://localhost:3000](http://localhost:3000) to see the application.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+### Demo Credentials
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+The application includes demo data for testing:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+- **Password**: `password`
+- **Student IDs**: S001, S002, S003, etc.
+- **Advisor IDs**: A001
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+**Quick Start Examples:**
+- Student Dashboard: Login with `S001` / `password`
+- Advisor Dashboard: Login with `A001` / `password`
 
-## Learn More
+## 📁 Project Structure
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+```
+ccsc/
+├── src/
+│   ├── app/
+│   │   ├── advisor/           # Advisor dashboard and tools
+│   │   ├── student/[id]/      # Dynamic student pages
+│   │   │   ├── components/    # Student-specific components
+│   │   │   └── hooks/         # Custom hooks for student features
+│   │   ├── conflicts/         # Conflict analysis pages
+│   │   ├── statistics/        # Analytics and reporting
+│   │   ├── login/            # Authentication pages
+│   │   ├── Data/             # Data services and interfaces
+│   │   └── api/              # API routes
+│   ├── components/           # Shared UI components
+│   │   └── ui/              # shadcn/ui components
+│   ├── hooks/               # Global custom hooks
+│   └── lib/                 # Utility functions
+├── Resources/               # CSV data files
+│   ├── course.csv          # Course catalog
+│   ├── student.csv         # Student information
+│   ├── enrollment.csv      # Current enrollments
+│   ├── planned.csv         # Planned courses
+│   ├── section.csv         # Course sections
+│   └── offering.csv        # Course offerings
+└── public/                 # Static assets
+```
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+## 🎨 Tech Stack
+
+- **Framework**: Next.js 15.5.3 with App Router
+- **UI Library**: React 19 with TypeScript
+- **Styling**: Tailwind CSS 4 with custom animations
+- **Components**: Radix UI primitives + shadcn/ui
+- **Icons**: Lucide React
+- **Data Processing**: Custom CSV parsing and conflict detection algorithms
+
+## 📊 Features Overview
+
+### Student Dashboard
+- **Academic Planning**: Visual semester-by-semester course layout
+- **Course Management**: Add and remove planned classes, undo/redo functionality
+- **Progress Tracking**: Real-time degree completion progress
+- **Credit Monitoring**: Track credit hours
+- **Graduation Timeline**: Visual countdown to graduation
+
+### Advisor Dashboard
+- **Student Overview**: Access to all student academic plans
+- **Conflict Reports**: Detailed scheduling conflict breakdowns
+- **Statistic Reports**: Detailed student body, class, and semester statistic report
+
+### Analytics & Statistics
+- **Enrollment Trends**: Course popularity and capacity analysis
+- **Reporting Tools**: Generate comprehensive conflict reports
+
+## 🔍 Data Management
+
+The system processes CSV data files containing:
+- Course catalog with credit hours and prerequisites
+- Student enrollment and academic records
+- Planned course schedules
+- Section availability and timing
+- Historical enrollment data
+
+## 🎯 Conflict Detection Algorithm
+
+The application features a sophisticated conflict detection system that analyzes:
+- **Overlap Score**: Direct scheduling conflicts between courses
+- **Rarity Score**: Impact on students taking rare or limited courses  
+- **Seniority Score**: Priority weighting for graduating seniors
+- **Total Impact**: Comprehensive conflict severity assessment
+
+This project was developed for the CCSC Hackathon
