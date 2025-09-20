@@ -15,9 +15,9 @@ The CCSC Academic Management System is designed to streamline the academic plann
 - **📱 Responsive Design**: Modern UI with glassmorphism effects and mobile support
 - **🔄 Undo/Redo System**: Full history management for course planning changes
 
+## 📸 Screenshots
 
-
-
+The `Screenshots/` folder contains screenshots of the application's key features:
 
 ## 🚀 Getting Started
 
@@ -88,6 +88,8 @@ ccsc/
 └── public/                 # Static assets
 ```
 
+## 🎨 Tech Stack
+
 - **Framework**: Next.js 15.5.3 with App Router
 - **UI Library**: React 19 with TypeScript
 - **Styling**: Tailwind CSS 4 with custom animations
@@ -104,20 +106,24 @@ ccsc/
 - **Credit Monitoring**: Track credit hours
 - **Graduation Timeline**: Visual countdown to graduation
 
+<img width="1844" height="872" alt="491918376-157e87ed-609c-429d-9aad-df7d440e5a6e" src="https://github.com/user-attachments/assets/f7164383-db79-42d0-b1f6-9da53e18364e" />
+
+<img width="1861" height="929" alt="491918277-5955ea04-d4ad-43a7-9d0c-4947c75929e3" src="https://github.com/user-attachments/assets/df3cf09c-de56-4ade-b273-dea76f529d93" />
+
 ### Advisor Dashboard
 - **Student Overview**: Access to all student academic plans
 - **Conflict Reports**: Detailed scheduling conflict breakdowns
 - **Statistic Reports**: Detailed student body, class, and semester statistic report
 
+<img width="1713" height="1275" alt="Screenshot 2025-09-20 085443" src="https://github.com/user-attachments/assets/fa1a1e62-ecaa-4a00-b748-b8b98bbaccfc" />
+
 ### Analytics & Statistics
 - **Enrollment Trends**: Course popularity and capacity analysis
 - **Reporting Tools**: Generate comprehensive conflict reports
 
-## 📸 Screenshots
+<img width="2560" height="1272" alt="Matrix" src="https://github.com/user-attachments/assets/ad84bbfb-e877-439d-bd30-1f027186096c" />
 
-The `Screenshots/` folder contains screenshots of the application's key features:
-
-## 🎨 Tech Stack
+<img width="2558" height="1271" alt="Courses" src="https://github.com/user-attachments/assets/4add721d-cebc-4098-bc58-761fb9350e04" />
 
 ## 🔍 Data Management
 
