@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
+import { Button } from "@/components/ui/button";
 import { 
   Users, 
   GraduationCap, 
@@ -16,7 +18,8 @@ import {
   PieChart,
   Activity,
   CheckCircle,
-  Clock
+  Clock,
+  ArrowLeft
 } from "lucide-react";
 import { 
   Course, 
@@ -33,12 +36,41 @@ import { findConflicts } from '../Data/conflictReport';
 const SEMESTERS = ['sp2026', 'fa2025', 'sp2025', 'fa2024'] as const;
 type Semester = typeof SEMESTERS[number];
 
+// Helper function to convert semester codes to human-readable format
+function formatGraduationDate(gradDate: string): string {
+  const season = gradDate.slice(0, 2);
+  const year = gradDate.slice(2);
+  const seasonName = season === 'fa' ? 'Fall' : 'Spring';
+  return `${seasonName} ${year}`;
+}
+
+// Helper function to convert semester codes to human-readable format for semester selector
+function formatSemesterCode(semester: string): string {
+  const season = semester.slice(0, 2);
+  const year = semester.slice(2);
+  const seasonName = season === 'fa' ? 'Fall' : 'Spring';
+  return `${seasonName} ${year}`;
+}
+
+// Helper function to get current semester
+function getCurrentSemester(): Semester {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth(); // 0-11
+  
+  // If we're in the latter half of the year (July onwards), it's Fall semester
+  // Otherwise it's Spring semester
+  const semester = month >= 6 ? 'fa' : 'sp';
+  return `${semester}${year}` as Semester;
+}
+
 // Types for statistics
 interface StudentStats {
   totalStudents: number;
   studentsByGraduationYear: Record<string, number>;
   averageCoursesPerStudent: number;
   studentsWithConflicts: number;
+  totalCreditsEarned: number;
 }
 
 interface CourseStats {
@@ -72,14 +104,16 @@ interface OverallStats {
 }
 
 export default function StatisticsPage() {
+  const router = useRouter();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedSemester, setSelectedSemester] = useState<Semester>('sp2026');
+  const [selectedSemester, setSelectedSemester] = useState<Semester>(getCurrentSemester());
   const [activeTab, setActiveTab] = useState<'students' | 'courses' | 'semesters'>('students');
   const [studentStats, setStudentStats] = useState<StudentStats | null>(null);
   const [courseStats, setCourseStats] = useState<CourseStats | null>(null);
   const [semesterStats, setSemesterStats] = useState<SemesterStats | null>(null);
   const [overallStats, setOverallStats] = useState<OverallStats | null>(null);
+  const [availableSemesters, setAvailableSemesters] = useState<Semester[]>([]);
 
   useEffect(() => {
     loadStatistics();
@@ -96,12 +130,26 @@ export default function StatisticsPage() {
       
       const data = await parseAllCSVFilesFromPublic();
       
+      // Calculate available semesters from data
+      const semesters = calculateAvailableSemesters(data.planned, data.sections);
+      setAvailableSemesters(semesters);
+      
+      // Update selected semester if current one is not available
+      if (!semesters.includes(selectedSemester)) {
+        const currentSem = getCurrentSemester();
+        if (semesters.includes(currentSem)) {
+          setSelectedSemester(currentSem);
+        } else {
+          setSelectedSemester(semesters[0] || getCurrentSemester());
+        }
+      }
+      
       // Calculate student statistics
-      const studentStats = calculateStudentStats(data.students, data.planned, data.courses);
+      const studentStats = calculateStudentStats(data.students, data.planned, data.courses, data.enrollments, data.sections);
       setStudentStats(studentStats);
       
       // Calculate course statistics
-      const courseStats = calculateCourseStats(data.courses, data.planned, data.sections);
+      const courseStats = calculateCourseStats(data.courses, data.planned, data.sections, data.enrollments);
       setCourseStats(courseStats);
       
       // Calculate semester statistics for selected semester
@@ -170,10 +218,25 @@ export default function StatisticsPage() {
       <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">Planned Enrollment Statistics</h1>
-          <p className="mt-2 text-gray-600">
-            Comprehensive analytics and insights about students, courses, and academic planning
-          </p>
+          <div className="flex items-start justify-between">
+            <div className="flex items-start gap-4">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => router.push('/advisor')}
+                className="flex items-center gap-2 bg-blue-500 text-white border-blue-500 hover:bg-blue-600 hover:border-blue-600 mt-1"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                Back to Dashboard
+              </Button>
+              <div>
+                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Planned Enrollment Statistics</h1>
+                <p className="mt-2 text-gray-600 dark:text-gray-300">
+                  Comprehensive analytics and insights about students, courses, and academic planning
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
         {/* Overall Statistics Dashboard */}
@@ -245,9 +308,9 @@ export default function StatisticsPage() {
                 onChange={(e) => setSelectedSemester(e.target.value as Semester)}
                 className="px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
               >
-                {SEMESTERS.map(sem => (
+                {availableSemesters.map(sem => (
                   <option key={sem} value={sem}>
-                    {sem.toUpperCase()}
+                    {formatSemesterCode(sem)}
                   </option>
                 ))}
               </select>
@@ -271,7 +334,7 @@ function NoDataForSemester({ semester }: { semester: Semester }) {
       <CardContent className="p-8 text-center">
         <div className="text-gray-500 text-lg mb-2">No Data Available</div>
         <p className="text-gray-400">
-          No planned or actual enrollments found for {semester.toUpperCase()}
+          No planned or actual enrollments found for {formatSemesterCode(semester)}
         </p>
         <p className="text-sm text-gray-400 mt-2">
           This semester may not have any course offerings or student registrations.
@@ -283,10 +346,23 @@ function NoDataForSemester({ semester }: { semester: Semester }) {
 
 // Student Statistics Component
 function StudentStatistics({ stats }: { stats: StudentStats }) {
-  const graduationYears = Object.keys(stats.studentsByGraduationYear).sort();
+  // Sort graduation years chronologically
+  const graduationYears = Object.keys(stats.studentsByGraduationYear).sort((a, b) => {
+    // Parse year and season for proper chronological sorting
+    const yearA = parseInt(a.slice(2));
+    const seasonA = a.slice(0, 2);
+    const yearB = parseInt(b.slice(2));
+    const seasonB = b.slice(0, 2);
+    
+    if (yearA !== yearB) {
+      return yearA - yearB;
+    }
+    // If same year, Spring comes before Fall
+    return seasonA === 'sp' ? -1 : 1;
+  });
   
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-4 gap-4">
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -308,8 +384,21 @@ function StudentStatistics({ stats }: { stats: StudentStats }) {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-3xl font-bold text-green-600">{stats.averageCoursesPerStudent.toFixed(1)}</div>
+          <div className="text-3xl font-bold text-green-600">{Math.round(stats.averageCoursesPerStudent)}</div>
           <p className="text-sm text-gray-600 mt-2">Courses per student</p>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <GraduationCap className="h-5 w-5" />
+            Total Credits Earned
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-3xl font-bold text-purple-600">{stats.totalCreditsEarned}</div>
+          <p className="text-sm text-gray-600 mt-2">Credits across all students</p>
         </CardContent>
       </Card>
 
@@ -328,27 +417,66 @@ function StudentStatistics({ stats }: { stats: StudentStats }) {
         </CardContent>
       </Card>
 
-      <Card className="md:col-span-2 lg:col-span-3">
+      <Card className="col-span-4">
         <CardHeader>
           <CardTitle>Graduation Year Distribution</CardTitle>
           <CardDescription>Number of students by expected graduation year</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="space-y-4">
-            {graduationYears.map(year => (
-              <div key={year} className="flex items-center justify-between">
-                <span className="text-sm font-medium">{year}</span>
-                <div className="flex items-center gap-2 flex-1 mx-4">
-                  <Progress 
-                    value={(stats.studentsByGraduationYear[year] / stats.totalStudents) * 100} 
-                    className="flex-1"
-                  />
-                  <span className="text-sm text-gray-600 w-12 text-right">
-                    {stats.studentsByGraduationYear[year]}
-                  </span>
-                </div>
+          <div className="w-full">
+            {/* Bar Graph Container */}
+            <div className="relative">
+              {/* Graph Area */}
+              <div className="flex items-end justify-between gap-2 h-80 border-b border-l border-gray-200 dark:border-gray-700 pl-4 pr-2">
+                {graduationYears.map((year, index) => {
+                  const studentCount = stats.studentsByGraduationYear[year];
+                  const maxStudents = Math.max(...Object.values(stats.studentsByGraduationYear));
+                  // Calculate bar height in pixels (max 300px for h-80 container)
+                  const maxBarHeight = 300;
+                  const barHeightPx = Math.max((studentCount / maxStudents) * maxBarHeight, 8);
+                  
+                  return (
+                    <div key={year} className="flex flex-col items-center flex-1 min-w-0">
+                      {/* Bar */}
+                      <div 
+                        className="w-full bg-blue-500 hover:bg-blue-600 transition-colors duration-200 rounded-t-sm relative group cursor-pointer"
+                        style={{ height: `${barHeightPx}px` }}
+                        title={`${formatGraduationDate(year)}: ${studentCount} students`}
+                      >
+                        {/* Tooltip */}
+                        <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 bg-gray-900 dark:bg-gray-700 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-10">
+                          {studentCount} students
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
-            ))}
+              
+              {/* Labels Row */}
+              <div className="flex justify-between gap-2 mt-4 pl-4 pr-2">
+                {graduationYears.map((year, index) => {
+                  const studentCount = stats.studentsByGraduationYear[year];
+                  return (
+                    <div key={year} className="flex flex-col items-center flex-1 min-w-0">
+                      <div className="text-xs text-gray-600 dark:text-gray-400 text-center leading-tight">
+                        <div className="font-medium">{formatGraduationDate(year)}</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-500 mt-1">
+                          {studentCount}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            
+            {/* Graph Legend/Summary */}
+            <div className="mt-4 flex justify-between items-center text-sm text-gray-600 dark:text-gray-400">
+              <span>Total Students: {stats.totalStudents}</span>
+              <span>Graduation Periods: {graduationYears.length}</span>
+              <span>Max Students: {Math.max(...Object.values(stats.studentsByGraduationYear))}</span>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -460,7 +588,7 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
     <div className="space-y-6">
       {/* Header with semester info */}
       <div className="text-center">
-        <h2 className="text-2xl font-bold text-gray-900">{stats.selectedSemester.toUpperCase()}</h2>
+        <h2 className="text-2xl font-bold text-gray-900">{formatSemesterCode(stats.selectedSemester)}</h2>
         <p className="text-gray-600">Semester Statistics and Analysis</p>
       </div>
 
@@ -533,8 +661,8 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
       {stats.totalPlannedEnrollments === 0 && stats.totalActualEnrollments > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Actual Enrollments</CardTitle>
-            <CardDescription>Courses with actual enrollments in {stats.selectedSemester.toUpperCase()}</CardDescription>
+            <CardTitle>Popular Courses</CardTitle>
+            <CardDescription>Courses with the highest enrollments in {formatSemesterCode(stats.selectedSemester)}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -566,7 +694,7 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
         <Card>
           <CardHeader>
             <CardTitle>Course Conflicts</CardTitle>
-            <CardDescription>Conflicting course pairs in {stats.selectedSemester.toUpperCase()}</CardDescription>
+            <CardDescription>Conflicting course pairs in {formatSemesterCode(stats.selectedSemester)}</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">
@@ -632,7 +760,7 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Avg Courses/Student:</span>
-                <span className="font-medium">{stats.averageCoursesPerStudent.toFixed(1)}</span>
+                <span className="font-medium">{Math.round(stats.averageCoursesPerStudent)}</span>
               </div>
             </div>
           </CardContent>
@@ -643,7 +771,7 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
 }
 
 // Helper functions for calculating statistics
-function calculateStudentStats(students: Student[], planned: Planned[], courses: Course[]): StudentStats {
+function calculateStudentStats(students: Student[], planned: Planned[], courses: Course[], enrollments: Enrollment[], sections: Section[]): StudentStats {
   const totalStudents = students.length;
   
   // Group students by graduation year
@@ -660,15 +788,36 @@ function calculateStudentStats(students: Student[], planned: Planned[], courses:
   // Calculate students with conflicts (simplified - students who have planned courses)
   const studentsWithConflicts = new Set(planned.map(p => p.stdId)).size;
   
+  // Calculate total credits earned from actual enrollments
+  const sectionToCourseMap: Record<string, string> = {};
+  sections.forEach(section => {
+    const course = courses.find(c => c.deptCode === section.deptCode && c.crsNum === section.crsNum);
+    if (course) {
+      sectionToCourseMap[section.secId] = course.crsId;
+    }
+  });
+  
+  const totalCreditsEarned = enrollments.reduce((totalCredits, enrollment) => {
+    const courseId = sectionToCourseMap[enrollment.secId];
+    if (courseId) {
+      const course = courses.find(c => c.crsId === courseId);
+      if (course) {
+        return totalCredits + course.maxHours;
+      }
+    }
+    return totalCredits;
+  }, 0);
+  
   return {
     totalStudents,
     studentsByGraduationYear,
     averageCoursesPerStudent,
-    studentsWithConflicts
+    studentsWithConflicts,
+    totalCreditsEarned
   };
 }
 
-function calculateCourseStats(courses: Course[], planned: Planned[], sections: Section[]): CourseStats {
+function calculateCourseStats(courses: Course[], planned: Planned[], sections: Section[], enrollments: Enrollment[]): CourseStats {
   const totalCourses = courses.length;
   
   // Group courses by department
@@ -681,10 +830,21 @@ function calculateCourseStats(courses: Course[], planned: Planned[], sections: S
   const totalCredits = courses.reduce((sum, course) => sum + course.minHours, 0);
   const averageCreditsPerCourse = totalCourses > 0 ? totalCredits / totalCourses : 0;
   
-  // Find most popular courses
+  // Find most popular courses based on actual enrollments
+  const sectionToCourseMap: Record<string, string> = {};
+  sections.forEach(section => {
+    const course = courses.find(c => c.deptCode === section.deptCode && c.crsNum === section.crsNum);
+    if (course) {
+      sectionToCourseMap[section.secId] = course.crsId;
+    }
+  });
+  
   const courseEnrollmentCount: Record<string, number> = {};
-  planned.forEach(p => {
-    courseEnrollmentCount[p.crsId] = (courseEnrollmentCount[p.crsId] || 0) + 1;
+  enrollments.forEach(enrollment => {
+    const courseId = sectionToCourseMap[enrollment.secId];
+    if (courseId) {
+      courseEnrollmentCount[courseId] = (courseEnrollmentCount[courseId] || 0) + 1;
+    }
   });
   
   const mostPopularCourses = courses
@@ -824,4 +984,32 @@ function calculateOverallStats(students: Student[], planned: Planned[], enrollme
     totalConflicts,
     averageConflictsPerStudent
   };
+}
+
+function calculateAvailableSemesters(planned: Planned[], sections: Section[]): Semester[] {
+  // Get unique semesters from both planned enrollments and sections
+  const semesterSet = new Set<string>();
+  
+  // Add semesters from planned enrollments
+  planned.forEach(plan => semesterSet.add(plan.sem));
+  
+  // Add semesters from sections
+  sections.forEach(section => semesterSet.add(section.sem));
+  
+  // Convert to array and sort chronologically
+  const semesters = Array.from(semesterSet)
+    .filter((sem): sem is Semester => SEMESTERS.includes(sem as Semester))
+    .sort((a, b) => {
+      // Extract year and semester (fa/sp) from strings
+      const [semA, yearA] = [a.slice(0, 2), parseInt(a.slice(2))];
+      const [semB, yearB] = [b.slice(0, 2), parseInt(b.slice(2))];
+      
+      // Compare years first
+      if (yearA !== yearB) return yearB - yearA; // Most recent first
+      
+      // If same year, fall comes before spring
+      return semA === 'fa' ? -1 : 1;
+    });
+  
+  return semesters;
 }

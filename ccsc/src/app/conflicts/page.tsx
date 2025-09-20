@@ -385,6 +385,9 @@ interface SearchFilterBarProps {
   departments: string[];
   sortOptions: { value: string; label: string }[];
   searchPlaceholder?: string;
+  conflictFilter?: string;
+  setConflictFilter?: (filter: string) => void;
+  conflictOptions?: { value: string; label: string }[];
 }
 
 function SearchFilterBar({
@@ -396,12 +399,17 @@ function SearchFilterBar({
   setSortOrder,
   departments,
   sortOptions,
-  searchPlaceholder = "Search..."
+  searchPlaceholder = "Search...",
+  conflictFilter,
+  setConflictFilter,
+  conflictOptions
 }: SearchFilterBarProps) {
+  const hasConflictFilter = conflictFilter !== undefined && setConflictFilter !== undefined && conflictOptions !== undefined;
+  
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div>
+      <div className={`grid grid-cols-1 ${hasConflictFilter ? 'md:grid-cols-6' : 'md:grid-cols-5'} gap-4`}>
+        <div className={hasConflictFilter ? 'md:col-span-3' : 'md:col-span-3'}>
           <label htmlFor="search" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Search
           </label>
@@ -415,7 +423,7 @@ function SearchFilterBar({
           />
         </div>
 
-        <div>
+        <div className="md:col-span-1">
           <label htmlFor="department" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Department
           </label>
@@ -433,7 +441,27 @@ function SearchFilterBar({
           </select>
         </div>
 
-        <div>
+        {hasConflictFilter && (
+          <div className="md:col-span-1">
+            <label htmlFor="conflict" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Conflict Status
+            </label>
+            <select
+              id="conflict"
+              value={conflictFilter}
+              onChange={(e) => setConflictFilter!(e.target.value)}
+              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+            >
+              {conflictOptions!.map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
+        <div className="md:col-span-1">
           <label htmlFor="sort" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
             Sort By
           </label>
@@ -503,11 +531,12 @@ function CourseCard({ course, studentCount, children }: CourseCardProps) {
 // PlannedClassList component to display courses and their planned students
 type SortOrder = 'dept-asc' | 'dept-desc' | 'students-asc' | 'students-desc';
 
-function PlannedClassList({ courses, students, planned, selectedSemester, getCourseInfo, getStudentInfo }: {
+function PlannedClassList({ courses, students, planned, selectedSemester, conflicts, getCourseInfo, getStudentInfo }: {
   courses: Course[];
   students: Student[];
   planned: Planned[];
   selectedSemester: string;
+  conflicts: conflict[];
   getCourseInfo: (crsId: string) => Course | undefined;
   getStudentInfo: (stdId: string) => Student | undefined;
 }) {
@@ -516,6 +545,7 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
   const [searchQuery, setSearchQuery] = React.useState('');
   const [selectedDepartment, setSelectedDepartment] = React.useState<string>('all');
   const [sortOrder, setSortOrder] = React.useState<SortOrder>('dept-asc');
+  const [conflictFilter, setConflictFilter] = React.useState<'all' | 'conflicting' | 'non-conflicting'>('all');
 
   // Get unique departments from courses
   const departments = React.useMemo(() => {
@@ -523,6 +553,16 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
     courses.forEach(course => depts.add(course.deptCode));
     return ['all', ...Array.from(depts).sort()];
   }, [courses]);
+
+  // Create set of conflicting course IDs for efficient lookup
+  const conflictingCourseIds = React.useMemo(() => {
+    const conflictingIds = new Set<string>();
+    conflicts.forEach(conflict => {
+      conflictingIds.add(conflict.crsId1);
+      conflictingIds.add(conflict.crsId2);
+    });
+    return conflictingIds;
+  }, [conflicts]);
 
   const plannedByCourse = React.useMemo(() => {
     const coursePlans = new Map<string, Set<string>>();
@@ -577,6 +617,14 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
           return false;
         }
 
+        // Conflict status filter
+        if (conflictFilter === 'conflicting' && !conflictingCourseIds.has(crsId)) {
+          return false;
+        }
+        if (conflictFilter === 'non-conflicting' && conflictingCourseIds.has(crsId)) {
+          return false;
+        }
+
         // Search filter
         const searchLower = searchQuery.toLowerCase();
         if (searchLower) {
@@ -608,13 +656,19 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
             return 0;
         }
       });
-  }, [sortedEntries, selectedDepartment, searchQuery, sortOrder, plannedByCourse, getCourseInfo, getStudentInfo]);
+  }, [sortedEntries, selectedDepartment, searchQuery, sortOrder, conflictFilter, conflictingCourseIds, plannedByCourse, getCourseInfo, getStudentInfo]);
 
   const sortOptions = [
-    { value: 'dept-asc', label: 'Course Code (A-Z)' },
-    { value: 'dept-desc', label: 'Course Code (Z-A)' },
+    { value: 'dept-asc', label: 'Dept Code (A-Z)' },
+    { value: 'dept-desc', label: 'Dept Code (Z-A)' },
     { value: 'students-asc', label: 'Student Count (Low-High)' },
     { value: 'students-desc', label: 'Student Count (High-Low)' }
+  ];
+
+  const conflictOptions = [
+    { value: 'all', label: 'All Courses' },
+    { value: 'conflicting', label: 'Conflicting Courses' },
+    { value: 'non-conflicting', label: 'Non-Conflicting Courses' }
   ];
 
   return (
@@ -629,11 +683,24 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
         departments={departments}
         sortOptions={sortOptions}
         searchPlaceholder="Search by course code, title, or student name..."
+        conflictFilter={conflictFilter}
+        setConflictFilter={(value) => setConflictFilter(value as 'all' | 'conflicting' | 'non-conflicting')}
+        conflictOptions={conflictOptions}
       />
 
       {/* Results Count */}
       <div className="text-sm text-gray-600 dark:text-gray-400">
         Showing {filteredAndSortedEntries.length} of {sortedEntries.length} courses
+        {conflictFilter === 'conflicting' && (
+          <span className="ml-2 text-red-600 dark:text-red-400 font-medium">
+            (Conflicting only)
+          </span>
+        )}
+        {conflictFilter === 'non-conflicting' && (
+          <span className="ml-2 text-green-600 dark:text-green-400 font-medium">
+            (Non-conflicting only)
+          </span>
+        )}
       </div>
 
       {/* Course List */}
@@ -641,8 +708,30 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
         const course = getCourseInfo(crsId);
         if (!course) return null;
 
+        const hasConflict = conflictingCourseIds.has(crsId);
+        
         return (
-          <CourseCard key={crsId} course={course} studentCount={studentIds.length}>
+          <div key={crsId} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+            <div className="flex items-start justify-between mb-4">
+              <div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {course.deptCode} {course.crsNum}
+                </h3>
+                <p className="text-sm text-gray-600 dark:text-gray-300">
+                  {course.title}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {hasConflict && (
+                  <div className="px-3 py-1 rounded-full text-sm font-semibold bg-red-100 dark:bg-red-900 text-red-800 dark:text-red-200">
+                    Has Conflicts
+                  </div>
+                )}
+                <div className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+                  {studentIds.length} Students
+                </div>
+              </div>
+            </div>
             {studentIds.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 {studentIds
@@ -664,7 +753,7 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
                 No students planned for this course
               </div>
             )}
-          </CourseCard>
+          </div>
         );
       })}
     </div>
@@ -1042,6 +1131,7 @@ function ConflictsList() {
                 students={students}
                 planned={planned}
                 selectedSemester={selectedSemester}
+                conflicts={conflicts}
                 getCourseInfo={getCourseInfo}
                 getStudentInfo={getStudentInfo}
               />
