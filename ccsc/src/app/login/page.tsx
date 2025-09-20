@@ -19,6 +19,9 @@ export default function LoginPage() {
     setIsLoaded(true);
   }, []);
 
+    // Constants
+    const DEFAULT_PASSWORD = "password";
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
@@ -36,9 +39,6 @@ export default function LoginPage() {
       setSubmitting(false);
       return;
     }
-
-    // Constants
-    const DEFAULT_PASSWORD = "password";
     
     // For now, accept any password (default is "password")
     if (formData.password !== DEFAULT_PASSWORD) {
@@ -102,36 +102,6 @@ export default function LoginPage() {
       </div>
       
       <div className={`relative w-full max-w-md mx-auto transform transition-all duration-700 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
-        
-       
-    
-
-        {/* Enhanced Theme Toggle */}
-        <div className="absolute top-4 right-4 z-10">
-          <div className="flex bg-white/95 backdrop-blur-xl rounded-xl p-1 border border-gray-200/50 shadow-lg">
-            <button
-              onClick={() => setTheme("yellow")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                theme === "yellow" 
-                  ? "bg-yellow-400 text-black shadow-lg" 
-                  : "text-gray-600"
-              }`}
-            >
-              🟡
-            </button>
-            <button
-              onClick={() => setTheme("blue")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
-                theme === "blue" 
-                  ? "bg-blue-400 text-black shadow-lg" 
-                  : "text-gray-600"
-              }`}
-            >
-              🔵
-            </button>
-          </div>
-        </div>
-
         <div className={`rounded-3xl ${currentTheme.card} border p-6 sm:p-8`}>
           <div className="flex flex-col items-center text-center mb-6">
             <div className="mb-3">
@@ -296,8 +266,8 @@ export default function LoginPage() {
                 <span className="text-gray-600">S001, S002, S003, etc.</span>
               </div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-gray-800">Advisor IDs:</span>
-                <span className="text-gray-600">A001, A002, A003, etc.</span>
+                <span className="font-semibold text-gray-800">Advisor ID:</span>
+                <span className="text-gray-600">A001</span>
               </div>
               <div className="mt-3 p-2 bg-white/50 rounded-lg border border-gray-200/50">
                 <p className="text-gray-700 font-medium text-xs">
