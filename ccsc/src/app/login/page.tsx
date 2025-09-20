@@ -2,6 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import BeaconPreloader from "@/components/BeaconPreloader";
+import { usePreloader } from "@/hooks/usePreloader";
 
 export default function LoginPage() {
   const [formData, setFormData] = useState({ studentId: "", password: "", role: "student" });
@@ -11,6 +13,7 @@ export default function LoginPage() {
   const [isLoaded, setIsLoaded] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
+  const { showPreloader, hidePreloader } = usePreloader(2000);
 
   useEffect(() => {
     setIsLoaded(true);
@@ -83,7 +86,11 @@ export default function LoginPage() {
   const currentTheme = themeClasses[theme];
 
   return (
-    <main className={`min-h-[100svh] flex items-center justify-center p-4 ${currentTheme.background} transition-all duration-1000`}>
+    <>
+      {showPreloader && (
+        <BeaconPreloader onComplete={hidePreloader} duration={3000} />
+      )}
+      <main className={`min-h-[100svh] flex items-center justify-center p-4 ${currentTheme.background} transition-all duration-1000 overflow-x-hidden`}>
       {/* Floating Background Elements */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className={`absolute top-20 left-20 w-32 h-32 rounded-full ${theme === 'yellow' ? 'bg-yellow-200/20' : 'bg-blue-200/20'} blur-xl animate-pulse`}></div>
@@ -91,7 +98,7 @@ export default function LoginPage() {
         <div className={`absolute top-1/2 left-10 w-24 h-24 rounded-full ${theme === 'yellow' ? 'bg-yellow-400/10' : 'bg-blue-400/10'} blur-lg animate-pulse delay-500`}></div>
       </div>
       
-      <div className={`relative w-full max-w-md transform transition-all duration-700 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
+      <div className={`relative w-full max-w-md mx-auto transform transition-all duration-700 ${isLoaded ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
         
        
     
@@ -101,20 +108,20 @@ export default function LoginPage() {
           <div className="flex bg-white/95 backdrop-blur-xl rounded-xl p-1 border border-gray-200/50 shadow-lg">
             <button
               onClick={() => setTheme("yellow")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 transform ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                 theme === "yellow" 
-                  ? "bg-yellow-400 text-black shadow-lg scale-105" 
-                  : "text-gray-600 hover:text-black hover:bg-yellow-100/50 hover:scale-105"
+                  ? "bg-yellow-400 text-black shadow-lg" 
+                  : "text-gray-600"
               }`}
             >
               🟡
             </button>
             <button
               onClick={() => setTheme("blue")}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-300 transform ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold ${
                 theme === "blue" 
-                  ? "bg-blue-400 text-black shadow-lg scale-105" 
-                  : "text-gray-600 hover:text-black hover:bg-blue-100/50 hover:scale-105"
+                  ? "bg-blue-400 text-black shadow-lg" 
+                  : "text-gray-600"
               }`}
             >
               🔵
@@ -122,11 +129,16 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className={`rounded-3xl ${currentTheme.card} border p-6 sm:p-8 transform transition-all duration-500 hover:scale-105 hover:shadow-3xl`}>
+        <div className={`rounded-3xl ${currentTheme.card} border p-6 sm:p-8`}>
           <div className="flex flex-col items-center text-center mb-6">
-            <div className="relative mb-3">
-              <span className="text-6xl mb-2 block transform transition-all duration-500 hover:scale-110 hover:rotate-12">🎓</span>
-              <div className={`absolute inset-0 rounded-full ${theme === 'yellow' ? 'bg-yellow-400/20' : 'bg-blue-400/20'} blur-xl scale-150`}></div>
+            <div className="mb-3">
+              <div className="w-20 h-20 mb-2 rounded-full overflow-hidden">
+                <img 
+                  src="/logobeacon.png" 
+                  alt="Logo" 
+                  className="w-full h-full object-contain"
+                />
+              </div>
             </div>
             <h1 className="text-2xl font-bold text-gray-800 mb-1 bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent">
               Welcome Back!
@@ -144,10 +156,10 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, role: "student" }))}
                   className={[
-                    "flex-1 py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-300 transform",
+                    "flex-1 py-3 px-4 rounded-xl text-sm font-semibold",
                     formData.role === "student" 
-                      ? `${currentTheme.roleActive} shadow-lg scale-105` 
-                      : "text-gray-600 hover:text-gray-800 hover:bg-white/50 hover:scale-105"
+                      ? `${currentTheme.roleActive} shadow-lg` 
+                      : "text-gray-600"
                   ].join(" ")}
                 >
                   🎓 Student
@@ -156,10 +168,10 @@ export default function LoginPage() {
                   type="button"
                   onClick={() => setFormData(prev => ({ ...prev, role: "advisor" }))}
                   className={[
-                    "flex-1 py-3 px-4 rounded-xl text-sm font-semibold transition-all duration-300 transform",
+                    "flex-1 py-3 px-4 rounded-xl text-sm font-semibold",
                     formData.role === "advisor" 
-                      ? `${currentTheme.roleActive} shadow-lg scale-105` 
-                      : "text-gray-600 hover:text-gray-800 hover:bg-white/50 hover:scale-105"
+                      ? `${currentTheme.roleActive} shadow-lg` 
+                      : "text-gray-600"
                   ].join(" ")}
                 >
                   👨‍🏫 Advisor
@@ -179,11 +191,10 @@ export default function LoginPage() {
                   type="text" 
                   placeholder={formData.role === "advisor" ? "e.g., A001" : "e.g., S001"}
                   className={[
-                    "w-full rounded-2xl border-2 px-4 py-3 outline-none transition-all duration-300",
+                    "w-full rounded-2xl border-2 px-4 py-3 outline-none",
                     "bg-white/80 backdrop-blur-sm focus:bg-white",
                     "text-gray-800 placeholder-gray-500",
-                    errors.studentId ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100" : `border-gray-200 ${currentTheme.focus}`,
-                    "hover:border-gray-300 focus:scale-105"
+                    errors.studentId ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100" : `border-gray-200 ${currentTheme.focus}`
                   ].join(" ")}
                   aria-describedby={errors.studentId ? "studentId-error" : undefined}
                   value={formData.studentId}
@@ -209,11 +220,10 @@ export default function LoginPage() {
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
                   className={[
-                    "w-full rounded-2xl border-2 px-4 py-3 pr-12 outline-none transition-all duration-300",
+                    "w-full rounded-2xl border-2 px-4 py-3 pr-12 outline-none",
                     "bg-white/80 backdrop-blur-sm focus:bg-white",
                     "text-gray-800 placeholder-gray-500",
-                    errors.password ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100" : `border-gray-200 ${currentTheme.focus}`,
-                    "hover:border-gray-300 focus:scale-105"
+                    errors.password ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100" : `border-gray-200 ${currentTheme.focus}`
                   ].join(" ")}
                   aria-describedby={errors.password ? "password-error" : undefined}
                   value={formData.password}
@@ -246,15 +256,13 @@ export default function LoginPage() {
               disabled={submitting} 
               className={[
                 "w-full rounded-2xl py-3 font-bold text-base",
-                `${currentTheme.button} ${currentTheme.buttonHover}`,
+                `${currentTheme.button}`,
                 "shadow-lg",
-                "active:brightness-95 active:scale-95",
-                "transition-all duration-300",
-                "disabled:opacity-60 disabled:cursor-not-allowed disabled:transform-none",
+                "disabled:opacity-60 disabled:cursor-not-allowed",
                 "relative overflow-hidden"
               ].join(" ")}
             >
-              <span className="relative z-10 flex items-center justify-center gap-2">
+              <span className="flex items-center justify-center gap-2">
                 {submitting ? (
                   <>
                     <div className="w-5 h-5 border-2 border-black border-t-transparent rounded-full animate-spin"></div>
@@ -267,9 +275,6 @@ export default function LoginPage() {
                   </>
                 )}
               </span>
-              {!submitting && (
-                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent transform -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
-              )}
             </button>
           </form>
 
@@ -313,5 +318,6 @@ export default function LoginPage() {
         </div>
       </div>
     </main>
+    </>
   );
 }

@@ -1,11 +1,14 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { conflict, Course, Student, ConflictScore } from '../Data/interfaces';
 import { parseAllCSVFilesFromPublic } from '../Data/csvParser';
 import { findConflicts, findConflictsWithScoring } from '../Data/conflictReport';
 import { ThemeProvider } from '../../contexts/ThemeContext';
 import { ThemeToggle } from '../../components/ThemeToggle';
+import { Button } from '@/components/ui/button';
+import { ArrowLeft } from 'lucide-react';
 
 interface ConflictsMatrixProps {
   conflicts: conflict[];
@@ -225,6 +228,7 @@ function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, ge
 
 
 export default function ConflictsPage() {
+  const router = useRouter();
   const [conflicts, setConflicts] = useState<conflict[]>([]);
   const [conflictsWithScores, setConflictsWithScores] = useState<ConflictScore[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -418,12 +422,23 @@ export default function ConflictsPage() {
         <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
           <div className="mb-8">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Course Conflicts</h1>
-                <p className="mt-2 text-gray-600 dark:text-gray-300">
-                  View students who are planning to take conflicting courses in the same semester
-                </p>
+            <div className="flex items-start justify-between">
+              <div className="flex items-start gap-4">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => router.push('/advisor')}
+                  className="flex items-center gap-2 bg-blue-500 text-white border-blue-500 hover:bg-blue-600 hover:border-blue-600 mt-1"
+                >
+                  <ArrowLeft className="h-4 w-4" />
+                  Back to Dashboard
+                </Button>
+                <div>
+                  <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Course Conflicts</h1>
+                  <p className="mt-2 text-gray-600 dark:text-gray-300">
+                    View students who are planning to take conflicting courses in the same semester
+                  </p>
+                </div>
               </div>
               <ThemeToggle />
             </div>
