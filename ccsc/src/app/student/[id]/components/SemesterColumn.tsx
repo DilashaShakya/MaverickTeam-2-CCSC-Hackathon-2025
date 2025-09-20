@@ -70,29 +70,6 @@ export default function SemesterColumn({
             }
           }
 
-          // Debug logging
-          if (course.status === "planned") {
-            console.log(`Course: ${course.code}, Status: ${course.status}, CourseId: ${course.courseId}, SemesterCode: ${course.semesterCode}, CurrentStudentId: ${currentStudentId}, EnrollmentCount: ${enrollmentCount}`);
-          }
-
-          // Run test on first planned course
-          if (course.status === "planned" && course.courseId === "C012" && course.semesterCode === "fa2025") {
-            console.log("Running enrollment count test...");
-            studentDataService.testEnrollmentCount();
-          }
-
-          // Force show info icon for testing
-          if (course.status === "planned") {
-            console.log(`Rendering CourseCard for ${course.code} with enrollmentCount: ${enrollmentCount}`);
-          }
-
-          // Test if service is initialized
-          if (course.status === "planned" && course.code === "CS 266") {
-            console.log("Testing service initialization...");
-            console.log("Service data available:", !!studentDataService.getData());
-            console.log("Planned data length:", studentDataService.getData()?.planned?.length || 0);
-          }
-
           return (
             <CourseCard 
               key={course.id} 
