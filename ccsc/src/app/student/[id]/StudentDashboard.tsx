@@ -9,7 +9,7 @@ import StudentHeader from "./components/StudentHeader";
 import YearTabs from "./components/YearTabs";
 import SemesterColumn from "./components/SemesterColumn";
 import AddCourseModal from "./components/AddCourseModal";
-import MotivationalBook from "./components/MotivationalDoor";
+import MotivationalDoor from "./components/MotivationalDoor";
 import ActionButtons from "./components/ActionButtons";
 import { Course } from "./components/CourseCard";
 import { studentDataService, UIStudent, UICourse } from "../../Data/studentDataService";
@@ -43,19 +43,15 @@ function isYearEditable(academicYear: number, semester: "Fall" | "Spring", stude
   const currentCalendarSemester: "Fall" | "Spring" = currentMonth >= 7 ? "Fall" : "Spring";
   
   // Debug: Show what the system thinks the current date is
-  console.log(`Current date: ${now.toDateString()}, Year: ${currentCalendarYear}, Month: ${currentMonth}, Semester: ${currentCalendarSemester}`);
   
-  console.log(`isYearEditable: academicYear=${academicYear}, semester=${semester}, calendarYear=${calendarYear}, currentCalendarYear=${currentCalendarYear}, currentCalendarSemester=${currentCalendarSemester}`);
   
   // Past calendar years are never editable
   if (calendarYear < currentCalendarYear) {
-    console.log(`  -> Past calendar year (${calendarYear} < ${currentCalendarYear}), not editable`);
     return false;
   }
   
   // Future calendar years are always editable
   if (calendarYear > currentCalendarYear) {
-    console.log(`  -> Future calendar year (${calendarYear} > ${currentCalendarYear}), editable`);
     return true;
   }
   
@@ -63,16 +59,13 @@ function isYearEditable(academicYear: number, semester: "Fall" | "Spring", stude
   if (calendarYear === currentCalendarYear) {
     if (currentCalendarSemester === "Fall") {
       // If currently in Fall (Aug-Dec), both Fall (current) and Spring (future) are editable
-      console.log(`  -> Current calendar year, Fall semester (Aug-Dec), ${semester} semester: editable`);
       return true;
     } else if (currentCalendarSemester === "Spring") {
       // If currently in Spring (Jan-Jul), both Spring (current) and Fall (future) are editable
-      console.log(`  -> Current calendar year, Spring semester (Jan-Jul), ${semester} semester: editable`);
       return true;
     }
   }
   
-  console.log(`  -> Default case, not editable`);
   return false;
 }
 
@@ -137,11 +130,9 @@ export default function StudentDashboard({ params }: { params: { id: string } })
     const loadStudentData = async () => {
       try {
         setLoading(true);
-        console.log('Loading student data for ID:', params.id);
         await studentDataService.initialize();
         
         const studentData = studentDataService.getStudentById(params.id);
-        console.log('Found student data:', studentData);
         if (!studentData) {
           setError(`Student with ID ${params.id} not found`);
           return;
@@ -150,11 +141,8 @@ export default function StudentDashboard({ params }: { params: { id: string } })
             setStudent(studentData);
             setSelectedYear(studentData.currentYear);
             
-            console.log(`Student data for ${params.id}:`, studentData);
-            console.log(`Student current year: ${studentData.currentYear}, current semester: ${studentData.currentSemester}`);
             
             const studentCourses = studentDataService.getStudentCourses(params.id);
-            console.log(`Student courses:`, studentCourses);
             setCourses(studentCourses.map(convertToCourse));
         
       } catch (err) {
@@ -196,7 +184,6 @@ export default function StudentDashboard({ params }: { params: { id: string } })
       const updatedCourses = studentDataService.getStudentCourses(params.id);
       setCourses(updatedCourses);
       
-      console.log(`Added course ${selectedCourse.crsId} for student ${params.id} in ${formattedSemester}`);
     } else {
       console.error('Could not find course in available courses:', courseData);
     }
@@ -232,8 +219,6 @@ export default function StudentDashboard({ params }: { params: { id: string } })
         });
       
       // Get current student's planned courses (not enrolled)
-      console.log(`Total courses: ${courses.length}`);
-      console.log(`Courses to save:`, courses.filter(course => typeof course.id === 'string' && !course.id.startsWith('enrollment-')));
       
       const plannedCourses = courses
         .filter(course => typeof course.id === 'string' && !course.id.startsWith('enrollment-'))
@@ -243,7 +228,6 @@ export default function StudentDashboard({ params }: { params: { id: string } })
           const semesterName = semesterParts[0].toLowerCase();
           const year = semesterParts[1];
           const semesterCode = semesterName.substring(0, 2) + year; // "spring" -> "sp", "fall" -> "fa"
-          console.log(`Saving course: ${course.code} (${course.courseId}) for ${params.id} in ${semesterCode}`);
           return `'${course.courseId}','${params.id}','${semesterCode}'`;
         });
       
@@ -472,7 +456,7 @@ export default function StudentDashboard({ params }: { params: { id: string } })
           {/* Motivational Book */}
           <div className="mt-8 flex justify-center">
             <div className="w-full max-w-md">
-              <MotivationalBook studentName={student.name} />
+              <MotivationalDoor studentName={student.name} />
             </div>
           </div>
         </TabsContent>

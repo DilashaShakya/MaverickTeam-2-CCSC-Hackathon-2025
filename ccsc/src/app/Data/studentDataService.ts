@@ -52,9 +52,7 @@ class StudentDataService {
     if (this.initialized) return;
     
     try {
-      console.log('Initializing student data service...');
       this.data = await parseAllCSVFilesFromPublic();
-      console.log('Data loaded successfully:', this.data);
       
       // Load enrollment data
       await this.loadEnrollmentData();
@@ -68,16 +66,6 @@ class StudentDataService {
       const currentMonth = now.getMonth(); // 0..11
       // ✅ Spring = Jan-Jul (0-6); Fall = Aug-Dec (7-11)
       const expectedSemester = currentMonth >= 7 ? 'Fall' : 'Spring';
-      console.log(`DEBUG: Initialize - Month ${currentMonth} >= 7: ${currentMonth >= 7}`);
-
-      console.log(`=== CURRENT DATE TEST ===`);
-      console.log(`Current date: ${now.toDateString()}`);
-      console.log(`Current year: ${currentYear}`);
-      console.log(`Current month: ${currentMonth} (0=Jan, 11=Dec)`);
-      console.log(`Expected semester: ${expectedSemester}`);
-      console.log(`Enrollments loaded: ${this.enrollments.length}`);
-      console.log(`Sections loaded: ${this.sections.length}`);
-      console.log(`=======================`);
       
       this.initialized = true;
     } catch (error) {

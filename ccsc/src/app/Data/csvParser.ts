@@ -61,9 +61,7 @@ function parseCourses(csvContent: string): Course[] {
  * Parse student CSV data
  */
 function parseStudents(csvContent: string): Student[] {
-  console.log('Parsing students CSV:', csvContent.substring(0, 200));
   const result = parseCSV(csvContent, (values) => {
-    console.log('Parsing student row:', values);
     const student: Student = {
       stdId: values[0],
       name: values[1],
@@ -77,7 +75,6 @@ function parseStudents(csvContent: string): Student[] {
     
     return student;
   });
-  console.log('Parsed students:', result);
   return result;
 }
 

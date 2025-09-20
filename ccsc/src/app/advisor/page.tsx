@@ -11,9 +11,6 @@ import {
   BarChart3, 
   GraduationCap,
   BookOpen,
-  Calendar,
-  Settings,
-  LogOut,
   Search
 } from "lucide-react";
 import { parseAllCSVFilesFromPublic } from "../Data/csvParser";

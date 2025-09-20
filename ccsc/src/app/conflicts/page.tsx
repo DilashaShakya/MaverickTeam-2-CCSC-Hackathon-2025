@@ -6,8 +6,6 @@ import { conflict, Course, Student, ConflictScore, Planned } from '../Data/inter
 import React from 'react';
 import { parseAllCSVFilesFromPublic } from '../Data/csvParser';
 import { findConflicts, findConflictsWithScoring } from '../Data/conflictReport';
-import { ThemeProvider } from '../../contexts/ThemeContext';
-import { ThemeToggle } from '../../components/ThemeToggle';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 
@@ -906,8 +904,7 @@ function ConflictsList() {
   }
 
   return (
-    <ThemeProvider>
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors">
+    <div className="min-h-screen bg-gray-50">
         <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
           {/* Header */}
           <div className="mb-8">
@@ -929,7 +926,6 @@ function ConflictsList() {
                   </p>
                 </div>
               </div>
-              <ThemeToggle />
             </div>
           </div>
 
@@ -1092,7 +1088,6 @@ function ConflictsList() {
           <p>Data loaded from CSV files in the Resources folder</p>
         </div>
         </div>
-      </div>
-    </ThemeProvider>
+    </div>
   );
 }

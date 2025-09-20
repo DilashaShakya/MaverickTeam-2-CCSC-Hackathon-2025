@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default function MotivationalBook({ studentName }: { studentName?: string }) {
+export default function MotivationalDoor({ studentName }: { studentName?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState("");
   const [quoteSource, setQuoteSource] = useState("");

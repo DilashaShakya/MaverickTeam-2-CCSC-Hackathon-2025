@@ -88,7 +88,7 @@ export default function LoginPage() {
   return (
     <>
       {showPreloader && (
-        <BeaconPreloader onComplete={hidePreloader} duration={3000} />
+        <BeaconPreloader onComplete={hidePreloader} />
       )}
       <main className={`min-h-[100svh] flex items-center justify-center p-4 ${currentTheme.background} transition-all duration-1000 overflow-x-hidden`}>
       {/* Floating Background Elements */}
