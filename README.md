@@ -8,12 +8,10 @@ The CCSC Academic Management System is designed to streamline the academic plann
 
 ### Key Features
 
-- **🎓 Student Dashboard**: Interactive academic planning with drag-and-drop course management
+- **🎓 Student Dashboard**: Interactive academic planning
+- **🔄 Undo/Redo System**: Full history management for course planning changes
 - **👨‍🏫 Advisor Portal**: Comprehensive oversight tools and conflict analysis
 - **📊 Statistics & Analytics**: Detailed reporting on course enrollment and conflicts
-- **⚡ Real-time Conflict Detection**: Advanced algorithms to identify scheduling conflicts
-- **📱 Responsive Design**: Modern UI with glassmorphism effects and mobile support
-- **🔄 Undo/Redo System**: Full history management for course planning changes
 
 ## 📸 Screenshots
 
