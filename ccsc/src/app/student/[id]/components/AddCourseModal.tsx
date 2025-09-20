@@ -80,7 +80,7 @@ export default function AddCourseModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="glassmorphism glassmorphism-hover border-0 max-w-2xl fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+       <DialogContent className="border border-border max-w-2xl fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-card shadow-2xl rounded-2xl">
         <style jsx global>{`
           /* Override all possible blue hover states */
           .glassmorphism select option:checked,
@@ -88,8 +88,8 @@ export default function AddCourseModal({
           .glassmorphism select option:focus,
           .glassmorphism select option:active,
           .glassmorphism select option:selected {
-            background-color: #f59e0b !important;
-            color: #000000 !important;
+            background-color: hsl(var(--primary)) !important;
+            color: hsl(var(--primary-foreground)) !important;
           }
           
           /* Target the specific select in this modal */
@@ -98,56 +98,58 @@ export default function AddCourseModal({
           [data-radix-dialog-content] select option:focus,
           [data-radix-dialog-content] select option:active,
           [data-radix-dialog-content] select option:selected {
-            background-color: #f59e0b !important;
-            color: #000000 !important;
+            background-color: hsl(var(--primary)) !important;
+            color: hsl(var(--primary-foreground)) !important;
           }
           
           /* Override any Tailwind or global styles */
-          select option:checked,
-          select option:hover,
-          select option:focus,
-          select option:active,
-          select option:selected {
-            background-color: #f59e0b !important;
-            color: #000000 !important;
-          }
+           select option:checked,
+           select option:hover,
+           select option:focus,
+           select option:active,
+           select option:selected {
+             background-color: hsl(var(--primary)) !important;
+             color: hsl(var(--primary-foreground)) !important;
+           }
           
           
           select option:checked:hover,
           select option:selected:hover {
-            background-color: #f59e0b !important;
-            color: #000000 !important;
+            background-color: hsl(var(--primary)) !important;
+            color: hsl(var(--primary-foreground)) !important;
           }
           
-          select:focus {
-            outline: none !important;
-            border-color: #f59e0b !important;
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
-          }
+           select:focus {
+             outline: none !important;
+             border-color: hsl(var(--ring)) !important;
+             box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
+           }
           
-          select:focus-visible {
-            outline: none !important;
-            border-color: #f59e0b !important;
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
-          }
+           select:focus-visible {
+             outline: none !important;
+             border-color: hsl(var(--ring)) !important;
+             box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
+           }
           
-          select:active {
-            border-color: #f59e0b !important;
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
-          }
+           select:active {
+             border-color: hsl(var(--ring)) !important;
+             box-shadow: 0 0 0 2px hsl(var(--ring) / 0.2) !important;
+           }
           
-          select:hover {
-            border-color: #f59e0b !important;
-          }
+           select:hover {
+             border-color: hsl(var(--ring)) !important;
+           }
         `}</style>
-        <DialogHeader className="pb-6">
-          <DialogTitle className="text-2xl font-bold text-black">
-            Add New Course
-          </DialogTitle>
-          <DialogDescription className ="text-gray-600 text-lg">
-            Add a new course for {semester} {calendarYear}
-          </DialogDescription>
-        </DialogHeader>
+        <div className="pb-6">
+          <DialogHeader>
+            <DialogTitle>
+               <span className="text-2xl font-bold text-foreground">Add New Course</span>
+            </DialogTitle>
+            <DialogDescription>
+               <span className="text-muted-foreground text-lg">Add a new course for {semester} {calendarYear}</span>
+            </DialogDescription>
+          </DialogHeader>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {availableCourses.length === 0 ? (
@@ -161,16 +163,16 @@ export default function AddCourseModal({
           ) : (
             <>
                 <div className="space-y-2">
-                  <Label htmlFor="course" className="text-gray-700 flex items-center gap-1">
+                   <Label htmlFor="course" className="text-foreground flex items-center gap-1">
                     <span>📚</span> Select Course
                   </Label>
                   <select
                     id="course"
                     value={selectedCourseId}
                     onChange={(e) => handleCourseChange(e.target.value)}
-                    className="w-full px-4 py-3 border-2 border-yellow-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-yellow-100 focus:border-yellow-400 bg-white font-medium transition-all appearance-none"
+                     className="w-full px-4 py-3 border-2 border-border rounded-xl focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring bg-background font-medium transition-all appearance-none"
                     style={{
-                      backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23f59e0b' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
+                       backgroundImage: `url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236366f1' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e")`,
                       backgroundPosition: 'right 0.5rem center',
                       backgroundRepeat: 'no-repeat',
                       backgroundSize: '1.5em 1.5em',
@@ -198,12 +200,12 @@ export default function AddCourseModal({
               </div>
 
                 {selectedCourse && (
-                  <div className="bg-yellow-50 border-2 border-yellow-200 rounded-2xl p-6">
-                    <h4 className="font-bold text-black mb-4 text-lg">Selected Course Details:</h4>
+                   <div className="bg-gray-50 border-2 border-gray-200 rounded-2xl p-6">
+                     <h4 className="font-bold text-gray-800 mb-4 text-lg">Selected Course Details:</h4>
                     <div className="space-y-3 text-sm">
-                      <p className="flex items-center gap-2"><span className="font-semibold text-yellow-600">Code:</span> <span className="font-mono bg-white px-2 py-1 rounded-lg">{selectedCourse.code}</span></p>
-                      <p className="flex items-start gap-2"><span className="font-semibold text-yellow-600">Name:</span> <span className="font-medium">{selectedCourse.name}</span></p>
-                      <p className="flex items-center gap-2"><span className="font-semibold text-yellow-600">Credits:</span> <span className="font-bold text-yellow-600 bg-white px-2 py-1 rounded-lg">{
+                       <p className="flex items-center gap-2"><span className="font-semibold text-primary">Code:</span> <span className="font-mono bg-background px-2 py-1 rounded-lg text-foreground">{selectedCourse.code}</span></p>
+                       <p className="flex items-start gap-2"><span className="font-semibold text-primary">Name:</span> <span className="font-medium text-gray-700">{selectedCourse.name}</span></p>
+                       <p className="flex items-center gap-2"><span className="font-semibold text-primary">Credits:</span> <span className="font-bold text-primary bg-background px-2 py-1 rounded-lg">{
                         selectedCourse.minHours === selectedCourse.maxHours 
                           ? `${selectedCourse.credits} credits`
                           : `${selectedCourse.minHours}-${selectedCourse.maxHours} credits (default: ${selectedCourse.credits})`
@@ -224,19 +226,19 @@ export default function AddCourseModal({
 
             <DialogFooter>
               <div className="gap-4 pt-6 flex justify-end">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                  className="border-2 border-gray-200 text-gray-600 hover:bg-gray-50 rounded-xl px-6 py-2 font-semibold"
-                >
+                 <Button
+                   type="button"
+                   variant="outline"
+                   onClick={() => onOpenChange(false)}
+                   className="border-2 border-border text-muted-foreground hover:bg-accent rounded-xl px-6 py-2 font-semibold"
+                 >
                   Cancel
                 </Button>
                 {availableCourses.length > 0 && (
-                  <Button 
-                    type="submit"
-                    className="bg-gradient-to-r from-yellow-500 to-yellow-600 text-black hover:from-yellow-600 hover:to-yellow-700 shadow-lg rounded-xl px-6 py-2 font-semibold"
-                  >
+                   <Button 
+                     type="submit"
+                     className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg rounded-xl px-6 py-2 font-semibold"
+                   >
                     <span className="flex items-center gap-2">
                       <span>➕</span> Add Course
                     </span>
