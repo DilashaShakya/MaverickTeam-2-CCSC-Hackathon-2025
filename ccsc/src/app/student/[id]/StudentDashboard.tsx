@@ -205,7 +205,7 @@ export default function StudentDashboard({ params }: { params: { id: string } })
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-yellow-50 via-pink-50 to-orange-50 text-foreground p-6">
+    <div className="min-h-screen app-background text-black p-6 relative">
      
       
       
@@ -220,24 +220,75 @@ export default function StudentDashboard({ params }: { params: { id: string } })
         semestersLeft={student.semestersLeft}
       />
 
-      <Tabs defaultValue="plan" className="space-y-6">
-        <TabsList className="bg-white/80 backdrop-blur border border-yellow-200 shadow-lg">
-          <TabsTrigger value="plan" className="flex items-center gap-2">
-            <span>📋</span> Four-Year Plan
+      <Tabs defaultValue="plan" className="space-y-8">
+        <TabsList className="glassmorphism glassmorphism-hover p-1">
+          <TabsTrigger value="plan" className="flex items-center gap-2 px-6 py-3 text-sm font-medium data-[state=active]:bg-yellow-400 data-[state=active]:text-black data-[state=inactive]:text-gray-600 hover:text-black hover:bg-yellow-50 transition-colors">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+            </svg>
+            Academic Plan
+          </TabsTrigger>
+          <TabsTrigger value="classes" className="flex items-center gap-2 px-6 py-3 text-sm font-medium data-[state=active]:bg-yellow-400 data-[state=active]:text-black data-[state=inactive]:text-gray-600 hover:text-black hover:bg-yellow-50 transition-colors">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            Course Catalog
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="plan" className="space-y-6">
-          <Card className="bg-white/80 backdrop-blur border border-yellow-200 shadow-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Calendar className="w-5 h-5" />
-                <span>🎓</span> Academic Plan Overview
+        <TabsContent value="plan" className="space-y-8">
+          <Card className="glassmorphism glassmorphism-hover">
+            <CardHeader className="pb-6">
+              <CardTitle className="flex items-center gap-3 text-xl font-semibold text-black">
+                <div className="p-2 bg-yellow-100 rounded-lg">
+                  <Calendar className="w-5 h-5 text-black" />
+                </div>
+                Academic Plan Overview
               </CardTitle>
-              <CardDescription>Your complete four-year course schedule with status tracking</CardDescription>
+              <CardDescription className="text-gray-600 mt-2">Your complete four-year course schedule with status tracking</CardDescription>
             </CardHeader>
 
             <CardContent>
+              {/* Academic Progress Bar */}
+              <div className="mb-8">
+                <div className="flex items-center justify-between mb-3">
+                  <h4 className="text-sm font-medium text-gray-700">Academic Progress</h4>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-full border border-gray-300 bg-white flex items-center justify-center relative overflow-hidden">
+                      <div className="absolute inset-0 bg-yellow-400" style={{clipPath: 'polygon(0 0, 50% 0, 50% 100%, 0 100%)'}}></div>
+                      <div className="absolute inset-0 bg-black" style={{clipPath: 'polygon(50% 0, 100% 0, 100% 100%, 50% 100%)'}}></div>
+                    </div>
+                  </div>
+                </div>
+                <div className="relative">
+                  <div className="w-full h-6 bg-gray-100 rounded-full overflow-hidden" style={{
+                    backgroundImage: `repeating-linear-gradient(
+                      45deg,
+                      transparent,
+                      transparent 4px,
+                      rgba(0,0,0,0.05) 4px,
+                      rgba(0,0,0,0.05) 8px
+                    )`
+                  }}>
+                    <div 
+                      className="h-full bg-gray-200 rounded-full flex items-center justify-end pr-3 transition-all duration-500"
+                      style={{
+                        width: `${student.degreeProgress}%`,
+                        backgroundImage: `repeating-linear-gradient(
+                          45deg,
+                          transparent,
+                          transparent 4px,
+                          rgba(0,0,0,0.05) 4px,
+                          rgba(0,0,0,0.05) 8px
+                        )`
+                      }}
+                    >
+                      <span className="text-sm font-medium text-gray-600">Keep going!</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               {/* Year selector */}
               <YearTabs
                 currentYear={student.currentYear}
@@ -277,9 +328,117 @@ export default function StudentDashboard({ params }: { params: { id: string } })
           {/* Motivational Book */}
           <div className="mt-8 flex justify-center">
             <div className="w-full max-w-md">
-              <MotivationalBook />
+              <MotivationalBook studentName={student.name} />
             </div>
           </div>
+        </TabsContent>
+
+        <TabsContent value="classes" className="space-y-8">
+          <Card className="glassmorphism glassmorphism-hover">
+            <CardHeader className="pb-6">
+              <CardTitle className="flex items-center gap-3 text-xl font-semibold text-black">
+                <div className="p-2 bg-yellow-100 rounded-lg">
+                  <svg className="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+                Course Catalog
+              </CardTitle>
+              <CardDescription className="text-gray-600 mt-2">Complete list of all courses you have taken or plan to take</CardDescription>
+            </CardHeader>
+
+            <CardContent>
+              <div className="space-y-4">
+                {/* Group courses by status */}
+                {["completed", "in-progress", "planned"].map((status) => {
+                  const statusCourses = courses.filter(course => course.status === status);
+                  if (statusCourses.length === 0) return null;
+
+                  const statusInfoMap = {
+                    completed: { 
+                      icon: (
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                        </svg>
+                      ), 
+                      label: "Completed", 
+                      color: "text-green-700", 
+                      bgColor: "bg-green-50 border-green-200" 
+                    },
+                    "in-progress": { 
+                      icon: (
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                      ), 
+                      label: "In Progress", 
+                      color: "text-yellow-700", 
+                      bgColor: "bg-yellow-50 border-yellow-200" 
+                    },
+                    planned: { 
+                      icon: (
+                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                      ), 
+                      label: "Planned", 
+                      color: "text-amber-700", 
+                      bgColor: "bg-amber-50 border-amber-200" 
+                    }
+                  };
+                  
+                  const statusInfo = statusInfoMap[status as keyof typeof statusInfoMap];
+
+                  return (
+                    <div key={status} className="space-y-4">
+                      <div className={`flex items-center gap-3 p-4 rounded-lg border ${statusInfo.bgColor}`}>
+                        <div className={`p-2 rounded-lg ${statusInfo.color.replace('text-', 'bg-').replace('-700', '-100')}`}>
+                          {statusInfo.icon}
+                        </div>
+                        <h3 className={`font-semibold text-lg ${statusInfo.color}`}>
+                          {statusInfo.label}
+                        </h3>
+                        <span className={`ml-auto px-3 py-1 rounded-full text-sm font-medium ${statusInfo.color.replace('text-', 'bg-').replace('-700', '-100')} ${statusInfo.color}`}>
+                          {statusCourses.length} course{statusCourses.length !== 1 ? 's' : ''}
+                        </span>
+                      </div>
+                      
+                      <div className="grid gap-3">
+                        {statusCourses.map((course) => (
+                          <div key={course.id} className="flex items-center justify-between p-4 bg-white rounded-lg border border-gray-200 hover:border-gray-300 transition-colors">
+                            <div className="flex items-center gap-4">
+                              <div className="flex flex-col">
+                                <span className="font-mono text-sm font-semibold text-black">{course.code}</span>
+                                <span className="text-sm text-gray-600">{course.name}</span>
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-6 text-sm">
+                              <span className="text-gray-500">{course.semester}</span>
+                              <span className="font-semibold text-black bg-gray-100 px-3 py-1 rounded-full">
+                                {course.credits} credit{course.credits !== 1 ? 's' : ''}
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })}
+
+                {courses.length === 0 && (
+                  <div className="text-center py-12">
+                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <svg className="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                      </svg>
+                    </div>
+                    <h3 className="text-lg font-medium text-black mb-2">No courses found</h3>
+                    <p className="text-gray-500">Start by adding courses to your academic plan.</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 

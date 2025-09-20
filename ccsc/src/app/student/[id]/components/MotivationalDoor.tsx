@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
-export default function MotivationalBook() {
+export default function MotivationalBook({ studentName }: { studentName?: string }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -76,45 +76,38 @@ export default function MotivationalBook() {
         <div className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${
           isOpen ? 'opacity-0' : 'opacity-100'
         }`}>
-          <Card className="w-full h-full bg-gradient-to-br from-yellow-300 via-yellow-400 to-yellow-500 border-0 shadow-2xl hover:shadow-3xl transition-all duration-300">
+          <Card className="w-full h-full bg-gradient-to-br from-black via-gray-900 to-black border border-gray-700 shadow-2xl hover:shadow-3xl transition-all duration-300">
             <CardContent className="p-6 h-full flex flex-col justify-center items-center text-center relative overflow-hidden">
-              {/* Cute decorative elements */}
-              <div className="absolute top-2 right-2 text-yellow-600 text-lg animate-pulse">✨</div>
-              <div className="absolute top-4 left-2 text-yellow-700 text-sm animate-bounce delay-100">🌟</div>
-              <div className="absolute bottom-2 right-4 text-yellow-600 text-sm animate-pulse delay-200">💫</div>
+              {/* Minimal decorative elements */}
+              <div className="absolute top-3 right-3 text-yellow-400 text-sm">✦</div>
+              <div className="absolute bottom-3 left-3 text-yellow-300 text-sm">✦</div>
               
-              {/* Main book icon with cute animation */}
-              <div className="text-6xl mb-4 animate-bounce hover:scale-110 transition-transform duration-300">📚</div>
+              {/* Main book icon - yellow SVG */}
+              <div className="mb-4 hover:scale-105 transition-transform duration-200">
+                <svg className="w-16 h-16 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                  <path d="M4 6h16v2H4zm0 4h16v2H4zm0 4h16v2H4z" fill="currentColor" opacity="0.3"/>
+                </svg>
+              </div>
               
-              {/* Cute title with gradient text */}
-              <h3 className="text-2xl font-bold bg-gradient-to-r from-yellow-800 to-yellow-900 bg-clip-text text-transparent mb-3">
-                Book of Magic ✨
+              {/* Title with elegant typography */}
+              <h3 className="text-xl font-semibold text-yellow-400 mb-1 tracking-wide">
+                Words of Motivation
               </h3>
               
-              {/* Cute subtitle */}
-              <p className="text-yellow-700 text-sm mb-4 font-medium">
-                {isLoading ? "🪄 Casting inspiration spell..." : "🌟 Tap to discover your motivation!"}
+              
+              {/* Subtitle */}
+              <p className="text-yellow-300/80 text-xs mb-4 font-light">
+                {isLoading ? "Loading inspiration..." : "Click to discover motivation"}
               </p>
               
-              {/* Cute animated elements */}
-              <div className="flex items-center gap-2 mb-2">
-                <div className="text-2xl animate-bounce">📖</div>
-                <div className="text-lg animate-pulse">✨</div>
-                <div className="text-2xl animate-bounce delay-100">📚</div>
-              </div>
+              {/* Simple accent line */}
+              <div className="w-16 h-0.5 bg-yellow-400 mb-2"></div>
               
-              {/* Cute sparkle trail */}
-              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-1">
-                <div className="text-yellow-500 text-xs animate-ping">✨</div>
-                <div className="text-yellow-600 text-xs animate-ping delay-100">⭐</div>
-                <div className="text-yellow-500 text-xs animate-ping delay-200">✨</div>
-              </div>
-              
-              {/* Enhanced book spine with cute details */}
-              <div className="absolute left-0 top-0 w-3 h-full bg-gradient-to-b from-yellow-600 to-yellow-700 rounded-l-lg"></div>
-              <div className="absolute left-1 top-4 w-1 h-8 bg-yellow-500 rounded-full"></div>
-              <div className="absolute left-1 top-16 w-1 h-6 bg-yellow-500 rounded-full"></div>
-              <div className="absolute left-1 top-28 w-1 h-4 bg-yellow-500 rounded-full"></div>
+              {/* Book spine - more refined */}
+              <div className="absolute left-0 top-0 w-2 h-full bg-gradient-to-b from-yellow-400 to-yellow-500 rounded-l-md"></div>
+              <div className="absolute left-0.5 top-6 w-1 h-12 bg-yellow-300/60 rounded-full"></div>
+              <div className="absolute left-0.5 top-20 w-1 h-8 bg-yellow-300/60 rounded-full"></div>
             </CardContent>
           </Card>
         </div>
@@ -123,69 +116,61 @@ export default function MotivationalBook() {
         <div className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${
           isOpen ? 'opacity-100' : 'opacity-0'
         }`} style={{ transform: 'rotateY(180deg)' }}>
-          <Card className="w-full h-full bg-gradient-to-br from-yellow-50 via-yellow-100 to-yellow-200 border-0 shadow-2xl">
+          <Card className="w-full h-full bg-gradient-to-br from-gray-50 via-white to-gray-100 border border-gray-200 shadow-2xl">
             <CardContent className="p-6 h-full flex flex-col justify-center items-center text-center relative overflow-hidden">
-              {/* Cute decorative elements for the pages */}
-              <div className="absolute top-2 right-2 text-yellow-400 text-lg animate-pulse">✨</div>
-              <div className="absolute top-4 left-2 text-yellow-500 text-sm animate-bounce delay-100">🌟</div>
-              <div className="absolute bottom-2 right-4 text-yellow-400 text-sm animate-pulse delay-200">💫</div>
+              {/* Minimal decorative elements */}
+              <div className="absolute top-3 right-3 text-yellow-400 text-sm">✦</div>
+              <div className="absolute bottom-3 left-3 text-yellow-300 text-sm">✦</div>
               
-              {/* Cute magic wand icon */}
-              <div className="text-4xl mb-4 animate-bounce">🪄</div>
+              {/* Wisdom icon - no animation */}
+              <div className="text-3xl mb-4">📖</div>
               
-              {/* Cute quote container with magical styling */}
-              <div className="bg-gradient-to-br from-white/95 to-yellow-50/95 backdrop-blur rounded-2xl p-6 shadow-xl mb-4 max-w-xs min-h-[140px] flex items-center justify-center relative border-2 border-yellow-200">
-                {/* Cute corner decorations */}
-                <div className="absolute top-2 left-2 text-yellow-400 text-sm">✨</div>
-                <div className="absolute top-2 right-2 text-yellow-400 text-sm">✨</div>
-                <div className="absolute bottom-2 left-2 text-yellow-400 text-sm">✨</div>
-                <div className="absolute bottom-2 right-2 text-yellow-400 text-sm">✨</div>
+              {/* Quote container with elegant styling */}
+              <div className="bg-white/90 backdrop-blur-sm rounded-xl p-6 shadow-lg mb-4 max-w-xs min-h-[120px] flex items-center justify-center relative border border-yellow-200">
+                {/* Minimal corner accents */}
+                <div className="absolute top-2 left-2 w-1 h-1 bg-yellow-400 rounded-full"></div>
+                <div className="absolute top-2 right-2 w-1 h-1 bg-yellow-400 rounded-full"></div>
+                <div className="absolute bottom-2 left-2 w-1 h-1 bg-yellow-400 rounded-full"></div>
+                <div className="absolute bottom-2 right-2 w-1 h-1 bg-yellow-400 rounded-full"></div>
                 
                 {isLoading ? (
                   <div className="flex flex-col items-center gap-3 text-yellow-600">
-                    <div className="animate-spin w-6 h-6 border-3 border-yellow-500 border-t-transparent rounded-full"></div>
-                    <span className="text-sm font-medium">🪄 Casting magic...</span>
+                    <div className="animate-spin w-5 h-5 border-2 border-yellow-500 border-t-transparent rounded-full"></div>
+                    <span className="text-xs font-medium">Loading wisdom...</span>
                   </div>
                 ) : (
-                  <p className="text-slate-800 text-base font-medium leading-relaxed text-center">
+                  <p className="text-gray-700 text-sm font-normal leading-relaxed text-center">
                     {selectedQuote}
                   </p>
                 )}
               </div>
               
-              {/* Cute close hint */}
-              <div className="text-yellow-600 text-xs font-medium animate-pulse">
-                ✨ Tap to close ✨
+              {/* Close hint - more subtle */}
+              <div className="text-yellow-600/70 text-xs font-light">
+                Click to close
               </div>
               
-              {/* Enhanced book spine for the back */}
-              <div className="absolute left-0 top-0 w-3 h-full bg-gradient-to-b from-yellow-400 to-yellow-500 rounded-l-lg"></div>
-              <div className="absolute left-1 top-4 w-1 h-8 bg-yellow-300 rounded-full"></div>
-              <div className="absolute left-1 top-16 w-1 h-6 bg-yellow-300 rounded-full"></div>
-              <div className="absolute left-1 top-28 w-1 h-4 bg-yellow-300 rounded-full"></div>
+              {/* Book spine - refined */}
+              <div className="absolute left-0 top-0 w-2 h-full bg-gradient-to-b from-yellow-400 to-yellow-500 rounded-l-md"></div>
+              <div className="absolute left-0.5 top-6 w-1 h-12 bg-yellow-300/60 rounded-full"></div>
+              <div className="absolute left-0.5 top-20 w-1 h-8 bg-yellow-300/60 rounded-full"></div>
             </CardContent>
           </Card>
         </div>
       </div>
 
-      {/* Cute floating sparkles when open */}
+      {/* Minimal floating elements when open */}
       {isOpen && (
         <>
-          <div className="absolute top-4 left-8 text-yellow-400 animate-ping text-xl">✨</div>
-          <div className="absolute top-8 right-8 text-yellow-500 animate-ping delay-100 text-lg">⭐</div>
-          <div className="absolute bottom-8 left-12 text-yellow-400 animate-ping delay-200 text-xl">🌟</div>
-          <div className="absolute bottom-4 right-12 text-yellow-500 animate-ping delay-300 text-lg">💫</div>
-          <div className="absolute top-12 left-1/2 text-yellow-400 animate-ping delay-400 text-sm">✨</div>
-          <div className="absolute bottom-12 right-1/3 text-yellow-500 animate-ping delay-500 text-sm">⭐</div>
-          <div className="absolute top-1/2 left-4 text-yellow-400 animate-ping delay-600 text-sm">🌟</div>
-          <div className="absolute top-1/2 right-4 text-yellow-500 animate-ping delay-700 text-sm">💫</div>
+          <div className="absolute top-6 left-6 text-yellow-400/60 text-sm">✦</div>
+          <div className="absolute bottom-6 right-6 text-yellow-300/60 text-sm">✦</div>
         </>
       )}
 
-      {/* Book glow effect */}
+      {/* Subtle book glow effect */}
       <div className={`absolute inset-0 rounded-2xl transition-opacity duration-500 ${
         isOpen ? 'opacity-100' : 'opacity-0'
-      } bg-gradient-to-r from-yellow-200/20 via-yellow-300/20 to-yellow-400/20 blur-xl -z-10`}></div>
+      } bg-gradient-to-r from-yellow-200/5 via-yellow-300/5 to-yellow-400/5 blur-2xl -z-10`}></div>
     </div>
   );
 }

@@ -76,7 +76,7 @@ export default function AddCourseModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="bg-white/95 backdrop-blur-xl border-0 shadow-2xl rounded-3xl max-w-2xl">
+      <DialogContent className="glassmorphism glassmorphism-hover border-0 max-w-2xl">
         <DialogHeader className="pb-6">
           <DialogTitle className="flex items-center gap-3 text-2xl font-bold text-slate-800">
             <div className="p-2 bg-blue-100 rounded-xl">

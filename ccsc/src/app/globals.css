@@ -129,4 +129,61 @@
   .rotate-y-180 {
     transform: rotateY(180deg);
   }
+  
+  .progress-yellow {
+    --progress-background: #fbbf24;
+  }
+  
+  .progress-yellow > div {
+    background-color: #fbbf24 !important;
+  }
+  
+  .progress-black {
+    --progress-background: #000000;
+  }
+  
+  .progress-black > div {
+    background-color: #000000 !important;
+  }
+  
+  /* Glassmorphism Styles */
+  .glassmorphism {
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .glassmorphism-hover {
+    transition: all 0.3s ease;
+  }
+  
+  .glassmorphism-hover:hover {
+    background: rgba(255, 255, 255, 0.25);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
+  }
+  
+  /* App Background with Yellow Tint */
+  .app-background {
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef, #f1f3f4, #fdf6e3);
+    position: relative;
+  }
+  
+  .app-background::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, transparent 0%, transparent 60%, rgba(255, 235, 59, 0.08) 80%, rgba(255, 193, 7, 0.12) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  
+  .app-background > * {
+    position: relative;
+    z-index: 1;
+  }
 }

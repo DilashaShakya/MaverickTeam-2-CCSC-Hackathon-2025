@@ -33,11 +33,28 @@ export default function SemesterColumn({
 
   return (
     <div>
-      <h3 className="text-lg font-semibold mb-4 flex items-center gap-2 text-slate-800">
-        <span className="text-2xl">{semesterLabel === "Fall" ? "🍂" : "🌸"}</span>
-        {title}
-        {!isEditable && <span className="text-slate-400 ml-2">🔒</span>}
-      </h3>
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="text-lg font-semibold text-black flex items-center gap-3">
+          <div className={`p-2 rounded-lg ${semesterLabel === "Fall" ? "bg-black" : "bg-yellow-100"}`}>
+            {semesterLabel === "Fall" ? (
+              <svg className="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.06 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z" />
+              </svg>
+            ) : (
+              <svg className="w-5 h-5 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+            )}
+          </div>
+          {title}
+        </h3>
+        {!isEditable && (
+          <div className="flex items-center gap-2 text-gray-500 text-sm">
+            <Lock className="w-4 h-4" />
+            <span>Read Only</span>
+          </div>
+        )}
+      </div>
 
       <div className="space-y-3">
         {filtered.map((course) => {
@@ -89,22 +106,26 @@ export default function SemesterColumn({
 
         {isEditable && (
           <Card 
-            className="bg-gradient-to-r from-yellow-100/50 to-pink-100/50 border-2 border-dashed border-yellow-300 hover:border-yellow-400 hover:bg-gradient-to-r hover:from-yellow-100/70 hover:to-pink-100/70 transition-all cursor-pointer shadow-md hover:shadow-lg"
+            className="border-2 border-dashed border-gray-300 hover:border-yellow-400 hover:bg-yellow-50/50 transition-all cursor-pointer"
             onClick={onAddCourse}
           >
-            <CardContent className="p-4 flex items-center justify-center">
-              <Button variant="ghost" size="sm" className="text-slate-600 hover:text-slate-800 flex items-center gap-2">
-                <span>➕</span> Add Course
+            <CardContent className="p-6 flex items-center justify-center">
+              <Button variant="ghost" size="sm" className="text-gray-600 hover:text-black flex items-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                </svg>
+                Add Course
               </Button>
             </CardContent>
           </Card>
         )}
       </div>
 
-      <div className="mt-4 text-right text-sm text-slate-600 bg-white/50 rounded-lg p-2 border border-yellow-200">
-        <span className="flex items-center justify-end gap-1">
-          <span>📊</span> Total: <span className="font-medium text-yellow-600">{total}</span> credits
-        </span>
+      <div className="mt-6 p-4 glassmorphism glassmorphism-hover">
+        <div className="flex items-center justify-between">
+          <span className="text-sm font-medium text-gray-600">Total Credits</span>
+          <span className="text-lg font-semibold text-black">{total}</span>
+        </div>
       </div>
     </div>
   );
