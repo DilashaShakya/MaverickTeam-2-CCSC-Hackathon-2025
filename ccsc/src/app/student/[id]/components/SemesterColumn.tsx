@@ -75,11 +75,6 @@ export default function SemesterColumn({
             console.log(`Course: ${course.code}, Status: ${course.status}, CourseId: ${course.courseId}, SemesterCode: ${course.semesterCode}, CurrentStudentId: ${currentStudentId}, EnrollmentCount: ${enrollmentCount}`);
           }
 
-          // Run test on first planned course
-          if (course.status === "planned" && course.courseId === "C012" && course.semesterCode === "fa2025") {
-            console.log("Running enrollment count test...");
-            studentDataService.testEnrollmentCount();
-          }
 
           // Force show info icon for testing
           if (course.status === "planned") {

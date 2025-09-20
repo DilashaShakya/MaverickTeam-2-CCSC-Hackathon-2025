@@ -6,6 +6,8 @@ import BeaconPreloader from "@/components/BeaconPreloader";
 import { usePreloader } from "@/hooks/usePreloader";
 
 export default function LoginPage() {
+  const DEFAULT_PASSWORD = "password";
+  
   const [formData, setFormData] = useState({ studentId: "", password: "", role: "student" });
   const [errors, setErrors] = useState<{ studentId?: string; password?: string; general?: string }>({});
   const [submitting, setSubmitting] = useState(false);
@@ -37,9 +39,6 @@ export default function LoginPage() {
       return;
     }
 
-    // Constants
-    const DEFAULT_PASSWORD = "password";
-    
     // For now, accept any password (default is "password")
     if (formData.password !== DEFAULT_PASSWORD) {
       setErrors({ general: `Invalid password. Default password is '${DEFAULT_PASSWORD}'` });
