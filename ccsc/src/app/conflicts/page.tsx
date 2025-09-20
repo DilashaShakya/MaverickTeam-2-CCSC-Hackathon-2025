@@ -20,44 +20,48 @@ interface ConflictsMatrixProps {
   getStudentInfo: (stdId: string) => Student | undefined;
 }
 
-function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, getCourseInfo, getStudentInfo }: ConflictsMatrixProps) {
-  // Get all unique courses involved in conflicts
+// Helper functions for conflict data processing
+const getUniqueCoursesFromConflicts = (conflicts: conflict[], getCourseInfo: (crsId: string) => Course | undefined) => {
   const allCourseIds = new Set<string>();
   conflicts.forEach(conflict => {
     allCourseIds.add(conflict.crsId1);
     allCourseIds.add(conflict.crsId2);
   });
-  
-  const courseList = Array.from(allCourseIds).map(crsId => getCourseInfo(crsId)).filter(Boolean) as Course[];
-  
-  // Create a map of conflicts for quick lookup
+  return Array.from(allCourseIds).map(crsId => getCourseInfo(crsId)).filter(Boolean) as Course[];
+};
+
+const createConflictMaps = (conflicts: conflict[], conflictsWithScores: ConflictScore[]) => {
   const conflictMap = new Map<string, Map<string, string[]>>();
   const conflictScoreMap = new Map<string, Map<string, ConflictScore>>();
   
   conflicts.forEach(conflict => {
-    if (!conflictMap.has(conflict.crsId1)) {
-      conflictMap.set(conflict.crsId1, new Map());
-    }
-    if (!conflictMap.has(conflict.crsId2)) {
-      conflictMap.set(conflict.crsId2, new Map());
-    }
+    [conflict.crsId1, conflict.crsId2].forEach(crsId => {
+      if (!conflictMap.has(crsId)) {
+        conflictMap.set(crsId, new Map());
+      }
+    });
     
     conflictMap.get(conflict.crsId1)!.set(conflict.crsId2, conflict.stdIds);
     conflictMap.get(conflict.crsId2)!.set(conflict.crsId1, conflict.stdIds);
   });
 
-  // Create a map of conflict scores for quick lookup
   conflictsWithScores.forEach(conflictScore => {
-    if (!conflictScoreMap.has(conflictScore.crsId1)) {
-      conflictScoreMap.set(conflictScore.crsId1, new Map());
-    }
-    if (!conflictScoreMap.has(conflictScore.crsId2)) {
-      conflictScoreMap.set(conflictScore.crsId2, new Map());
-    }
+    [conflictScore.crsId1, conflictScore.crsId2].forEach(crsId => {
+      if (!conflictScoreMap.has(crsId)) {
+        conflictScoreMap.set(crsId, new Map());
+      }
+    });
     
     conflictScoreMap.get(conflictScore.crsId1)!.set(conflictScore.crsId2, conflictScore);
     conflictScoreMap.get(conflictScore.crsId2)!.set(conflictScore.crsId1, conflictScore);
   });
+
+  return { conflictMap, conflictScoreMap };
+};
+
+function ConflictsMatrix({ conflicts, conflictsWithScores, courses, students, getCourseInfo, getStudentInfo }: ConflictsMatrixProps) {
+  const courseList = getUniqueCoursesFromConflicts(conflicts, getCourseInfo);
+  const { conflictMap, conflictScoreMap } = createConflictMaps(conflicts, conflictsWithScores);
 
   return (
     <div className="w-full relative">
@@ -372,8 +376,133 @@ export default function ConflictsPage() {
     return conflict.stdIds.length;
   };
 
-  // Detailed Conflicts List Component
-  // PlannedClassList component to display courses and their planned students
+// Reusable components
+interface SearchFilterBarProps {
+  searchQuery: string;
+  setSearchQuery: (query: string) => void;
+  selectedDepartment: string;
+  setSelectedDepartment: (dept: string) => void;
+  sortOrder: string;
+  setSortOrder: (order: string) => void;
+  departments: string[];
+  sortOptions: { value: string; label: string }[];
+  searchPlaceholder?: string;
+}
+
+function SearchFilterBar({
+  searchQuery,
+  setSearchQuery,
+  selectedDepartment,
+  setSelectedDepartment,
+  sortOrder,
+  setSortOrder,
+  departments,
+  sortOptions,
+  searchPlaceholder = "Search..."
+}: SearchFilterBarProps) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label htmlFor="search" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Search
+          </label>
+          <input
+            type="text"
+            id="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={searchPlaceholder}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="department" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Department
+          </label>
+          <select
+            id="department"
+            value={selectedDepartment}
+            onChange={(e) => setSelectedDepartment(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          >
+            {departments.map(dept => (
+              <option key={dept} value={dept}>
+                {dept === 'all' ? 'All Departments' : dept}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="sort" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+            Sort By
+          </label>
+          <select
+            id="sort"
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
+          >
+            {sortOptions.map(option => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface StudentCardProps {
+  student: Student | undefined;
+  stdId: string;
+}
+
+function StudentCard({ student, stdId }: StudentCardProps) {
+  return (
+    <div className="bg-gray-50 dark:bg-gray-700 p-2 rounded text-sm">
+      <div className="font-medium text-gray-900 dark:text-white">{student?.name || 'Unknown'}</div>
+      <div className="text-gray-500 dark:text-gray-400 text-xs">ID: {stdId}</div>
+      {student?.expGradDate && (
+        <div className="text-gray-500 dark:text-gray-400 text-xs">Grad: {student.expGradDate}</div>
+      )}
+    </div>
+  );
+}
+
+interface CourseCardProps {
+  course: Course;
+  studentCount: number;
+  children: React.ReactNode;
+}
+
+function CourseCard({ course, studentCount, children }: CourseCardProps) {
+  return (
+    <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+            {course.deptCode} {course.crsNum}
+          </h3>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {course.title}
+          </p>
+        </div>
+        <div className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
+          {studentCount} Students
+        </div>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+// Detailed Conflicts List Component
+// PlannedClassList component to display courses and their planned students
 type SortOrder = 'dept-asc' | 'dept-desc' | 'students-asc' | 'students-desc';
 
 function PlannedClassList({ courses, students, planned, selectedSemester, getCourseInfo, getStudentInfo }: {
@@ -483,64 +612,26 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
       });
   }, [sortedEntries, selectedDepartment, searchQuery, sortOrder, plannedByCourse, getCourseInfo, getStudentInfo]);
 
+  const sortOptions = [
+    { value: 'dept-asc', label: 'Course Code (A-Z)' },
+    { value: 'dept-desc', label: 'Course Code (Z-A)' },
+    { value: 'students-asc', label: 'Student Count (Low-High)' },
+    { value: 'students-desc', label: 'Student Count (High-Low)' }
+  ];
+
   return (
     <div className="space-y-4">
-      {/* Search and Filters */}
-      <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Search Bar */}
-          <div>
-            <label htmlFor="search" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Search Courses & Students
-            </label>
-            <input
-              type="text"
-              id="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by course code, title, or student name..."
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            />
-          </div>
-
-          {/* Department Filter */}
-          <div>
-            <label htmlFor="department" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Department
-            </label>
-            <select
-              id="department"
-              value={selectedDepartment}
-              onChange={(e) => setSelectedDepartment(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            >
-              {departments.map(dept => (
-                <option key={dept} value={dept}>
-                  {dept === 'all' ? 'All Departments' : dept}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Sort Order */}
-          <div>
-            <label htmlFor="sort" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-              Sort By
-            </label>
-            <select
-              id="sort"
-              value={sortOrder}
-              onChange={(e) => setSortOrder(e.target.value as SortOrder)}
-              className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-            >
-              <option value="dept-asc">Course Code (A-Z)</option>
-              <option value="dept-desc">Course Code (Z-A)</option>
-              <option value="students-asc">Student Count (Low-High)</option>
-              <option value="students-desc">Student Count (High-Low)</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      <SearchFilterBar
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        selectedDepartment={selectedDepartment}
+        setSelectedDepartment={setSelectedDepartment}
+        sortOrder={sortOrder}
+        setSortOrder={(value) => setSortOrder(value as SortOrder)}
+        departments={departments}
+        sortOptions={sortOptions}
+        searchPlaceholder="Search by course code, title, or student name..."
+      />
 
       {/* Results Count */}
       <div className="text-sm text-gray-600 dark:text-gray-400">
@@ -553,21 +644,7 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
         if (!course) return null;
 
         return (
-          <div key={crsId} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
-            <div className="flex items-start justify-between mb-4">
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                  {course.deptCode} {course.crsNum}
-                </h3>
-                <p className="text-sm text-gray-600 dark:text-gray-300">
-                  {course.title}
-                </p>
-              </div>
-              <div className="px-3 py-1 rounded-full text-sm font-semibold bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200">
-                {studentIds.length} Students
-              </div>
-            </div>
-
+          <CourseCard key={crsId} course={course} studentCount={studentIds.length}>
             {studentIds.length > 0 ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                 {studentIds
@@ -576,25 +653,20 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
                     const studentB = getStudentInfo(b);
                     return (studentA?.name || '').localeCompare(studentB?.name || '');
                   })
-                  .map((stdId) => {
-                  const student = getStudentInfo(stdId);
-                  return (
-                    <div key={stdId} className="bg-gray-50 dark:bg-gray-700 p-2 rounded text-sm">
-                      <div className="font-medium text-gray-900 dark:text-white">{student?.name || 'Unknown'}</div>
-                      <div className="text-gray-500 dark:text-gray-400 text-xs">ID: {stdId}</div>
-                      {student?.expGradDate && (
-                        <div className="text-gray-500 dark:text-gray-400 text-xs">Grad: {student.expGradDate}</div>
-                      )}
-                    </div>
-                  );
-                })}
+                  .map((stdId) => (
+                    <StudentCard
+                      key={stdId}
+                      student={getStudentInfo(stdId)}
+                      stdId={stdId}
+                    />
+                  ))}
               </div>
             ) : (
               <div className="text-center py-4 text-gray-500 dark:text-gray-400">
                 No students planned for this course
               </div>
             )}
-          </div>
+          </CourseCard>
         );
       })}
     </div>
@@ -602,6 +674,29 @@ function PlannedClassList({ courses, students, planned, selectedSemester, getCou
 }
 
 type ConflictSortOrder = 'score-desc' | 'score-asc' | 'students-desc' | 'students-asc';
+
+interface ConflictScoreCardProps {
+  title: string;
+  score: number;
+  explanation: string;
+  colorClass: string;
+}
+
+function ConflictScoreCard({ title, score, explanation, colorClass }: ConflictScoreCardProps) {
+  return (
+    <div className={`${colorClass} p-3 rounded`}>
+      <div className={`text-sm font-medium ${colorClass.includes('blue') ? 'text-blue-800 dark:text-blue-200' : 
+        colorClass.includes('purple') ? 'text-purple-800 dark:text-purple-200' : 
+        'text-green-800 dark:text-green-200'}`}>{title}</div>
+      <div className={`text-lg font-bold ${colorClass.includes('blue') ? 'text-blue-900 dark:text-blue-100' :
+        colorClass.includes('purple') ? 'text-purple-900 dark:text-purple-100' :
+        'text-green-900 dark:text-green-100'}`}>{score}</div>
+      <div className={`text-xs ${colorClass.includes('blue') ? 'text-blue-600 dark:text-blue-300' :
+        colorClass.includes('purple') ? 'text-purple-600 dark:text-purple-300' :
+        'text-green-600 dark:text-green-300'}`}>{explanation}</div>
+    </div>
+  );
+}
 
 function ConflictsList() {
     const [searchQuery, setSearchQuery] = React.useState('');
@@ -620,29 +715,16 @@ function ConflictsList() {
       return ['all', ...Array.from(depts).sort()];
     }, [conflictsWithScores, getCourseInfo]);
 
-    // Deduplicate and normalize conflicts
-    const deduplicatedConflicts = React.useMemo(() => {
-      const seen = new Set<string>();
-      return conflictsWithScores.filter(conflict => {
-        // Create a unique key for the conflict pair, always in a consistent order
-        const course1 = getCourseInfo(conflict.crsId1);
-        const course2 = getCourseInfo(conflict.crsId2);
-        if (!course1 || !course2) return false;
-
-        // Create a consistent key by sorting course IDs
-        const key = [conflict.crsId1, conflict.crsId2].sort().join('↔');
-        
-        // If we've seen this pair before, skip it
-        if (seen.has(key)) return false;
-        
-        seen.add(key);
-        return true;
-      });
-    }, [conflictsWithScores, getCourseInfo]);
+    const sortOptions = [
+      { value: 'score-desc', label: 'Conflict Score (High-Low)' },
+      { value: 'score-asc', label: 'Conflict Score (Low-High)' },
+      { value: 'students-desc', label: 'Students Affected (High-Low)' },
+      { value: 'students-asc', label: 'Students Affected (Low-High)' }
+    ];
 
     // Filter and sort conflicts
     const filteredAndSortedConflicts = React.useMemo(() => {
-      return deduplicatedConflicts
+      return conflictsWithScores
         .filter(conflict => {
           const course1 = getCourseInfo(conflict.crsId1);
           const course2 = getCourseInfo(conflict.crsId2);
@@ -693,67 +775,22 @@ function ConflictsList() {
 
     return (
       <div className="space-y-4">
-        {/* Search and Filters */}
-        <div className="bg-white dark:bg-gray-800 rounded-lg shadow p-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {/* Search Bar */}
-            <div>
-              <label htmlFor="conflict-search" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Search Conflicts
-              </label>
-              <input
-                type="text"
-                id="conflict-search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search by course code, title, or student name..."
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              />
-            </div>
-
-            {/* Department Filter */}
-            <div>
-              <label htmlFor="conflict-department" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Department
-              </label>
-              <select
-                id="conflict-department"
-                value={selectedDepartment}
-                onChange={(e) => setSelectedDepartment(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              >
-                {departments.map(dept => (
-                  <option key={dept} value={dept}>
-                    {dept === 'all' ? 'All Departments' : dept}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Sort Order */}
-            <div>
-              <label htmlFor="conflict-sort" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
-                Sort By
-              </label>
-              <select
-                id="conflict-sort"
-                value={sortOrder}
-                onChange={(e) => setSortOrder(e.target.value as ConflictSortOrder)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-white"
-              >
-                <option value="score-desc">Conflict Score (High-Low)</option>
-                <option value="score-asc">Conflict Score (Low-High)</option>
-                <option value="students-desc">Students Affected (High-Low)</option>
-                <option value="students-asc">Students Affected (Low-High)</option>
-              </select>
-            </div>
-          </div>
-        </div>
+        <SearchFilterBar
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
+          selectedDepartment={selectedDepartment}
+          setSelectedDepartment={setSelectedDepartment}
+          sortOrder={sortOrder}
+          setSortOrder={(value) => setSortOrder(value as ConflictSortOrder)}
+          departments={departments}
+          sortOptions={sortOptions}
+          searchPlaceholder="Search by course code, title, or student name..."
+        />
 
         {/* Results Count */}
         <div className="text-sm text-gray-600 dark:text-gray-400">
-          Showing {filteredAndSortedConflicts.length} of {deduplicatedConflicts.length} unique conflicts
-          {deduplicatedConflicts.length !== conflictsWithScores.length && (
+          Showing {filteredAndSortedConflicts.length} of {conflictsWithScores.length} unique conflicts
+          {conflictsWithScores.length !== conflictsWithScores.length && (
             <span className="ml-1">
               (filtered from {conflictsWithScores.length} total conflicts including duplicates)
             </span>
@@ -761,19 +798,20 @@ function ConflictsList() {
         </div>
 
         {/* Conflict List */}
-        {filteredAndSortedConflicts.map((conflict, index) => {
+        {filteredAndSortedConflicts.map((conflict) => {
           const course1 = getCourseInfo(conflict.crsId1);
           const course2 = getCourseInfo(conflict.crsId2);
+          if (!course1 || !course2) return null;
           
           return (
             <div key={`${conflict.crsId1}-${conflict.crsId2}`} className="bg-white dark:bg-gray-800 rounded-lg shadow p-6">
               <div className="flex items-start justify-between mb-4">
                 <div>
                   <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
-                    {course1?.deptCode} {course1?.crsNum} ↔ {course2?.deptCode} {course2?.crsNum}
+                    {course1.deptCode} {course1.crsNum} ↔ {course2.deptCode} {course2.crsNum}
                   </h3>
                   <p className="text-sm text-gray-600 dark:text-gray-300">
-                    {course1?.title} ↔ {course2?.title}
+                    {course1.title} ↔ {course2.title}
                   </p>
                 </div>
                 <div className={`px-3 py-1 rounded-full text-sm font-semibold ${
@@ -786,21 +824,24 @@ function ConflictsList() {
               </div>
               
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                <div className="bg-blue-50 dark:bg-blue-900/20 p-3 rounded">
-                  <div className="text-sm font-medium text-blue-800 dark:text-blue-200">Overlap</div>
-                  <div className="text-lg font-bold text-blue-900 dark:text-blue-100">{conflict.overlapScore}</div>
-                  <div className="text-xs text-blue-600 dark:text-blue-300">{conflict.explanations.overlap}</div>
-                </div>
-                <div className="bg-purple-50 dark:bg-purple-900/20 p-3 rounded">
-                  <div className="text-sm font-medium text-purple-800 dark:text-purple-200">Rarity</div>
-                  <div className="text-lg font-bold text-purple-900 dark:text-purple-100">{conflict.rarityScore}</div>
-                  <div className="text-xs text-purple-600 dark:text-purple-300">{conflict.explanations.rarity}</div>
-                </div>
-                <div className="bg-green-50 dark:bg-green-900/20 p-3 rounded">
-                  <div className="text-sm font-medium text-green-800 dark:text-green-200">Seniority</div>
-                  <div className="text-lg font-bold text-green-900 dark:text-green-100">{conflict.seniorityScore}</div>
-                  <div className="text-xs text-green-600 dark:text-green-300">{conflict.explanations.seniority}</div>
-                </div>
+                <ConflictScoreCard
+                  title="Overlap"
+                  score={conflict.overlapScore}
+                  explanation={conflict.explanations.overlap}
+                  colorClass="bg-blue-50 dark:bg-blue-900/20"
+                />
+                <ConflictScoreCard
+                  title="Rarity"
+                  score={conflict.rarityScore}
+                  explanation={conflict.explanations.rarity}
+                  colorClass="bg-purple-50 dark:bg-purple-900/20"
+                />
+                <ConflictScoreCard
+                  title="Seniority"
+                  score={conflict.seniorityScore}
+                  explanation={conflict.explanations.seniority}
+                  colorClass="bg-green-50 dark:bg-green-900/20"
+                />
               </div>
               
               <div className="mb-4">
@@ -815,18 +856,13 @@ function ConflictsList() {
                   Students Affected ({conflict.conflictingStudentIds.length}):
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-                  {conflict.conflictingStudentIds.slice(0, 9).map((stdId) => {
-                    const student = getStudentInfo(stdId);
-                    return (
-                      <div key={stdId} className="bg-gray-50 dark:bg-gray-700 p-2 rounded text-sm">
-                        <div className="font-medium text-gray-900 dark:text-white">{student?.name || 'Unknown'}</div>
-                        <div className="text-gray-500 dark:text-gray-400 text-xs">ID: {stdId}</div>
-                        {student?.expGradDate && (
-                          <div className="text-gray-500 dark:text-gray-400 text-xs">Grad: {student.expGradDate}</div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {conflict.conflictingStudentIds.slice(0, 9).map((stdId) => (
+                    <StudentCard
+                      key={stdId}
+                      student={getStudentInfo(stdId)}
+                      stdId={stdId}
+                    />
+                  ))}
                   {conflict.conflictingStudentIds.length > 9 && (
                     <div className="bg-gray-100 dark:bg-gray-600 p-2 rounded text-sm text-gray-600 dark:text-gray-300 text-center">
                       +{conflict.conflictingStudentIds.length - 9} more students
