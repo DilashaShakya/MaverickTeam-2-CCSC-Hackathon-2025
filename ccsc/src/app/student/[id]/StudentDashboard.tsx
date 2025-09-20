@@ -24,36 +24,51 @@ const convertToCourse = (uiCourse: UICourse): Course => ({
   credits: uiCourse.credits,
   semester: uiCourse.semester,
   year: uiCourse.year,
-  status: uiCourse.status
+  status: uiCourse.status,
+  courseId: uiCourse.courseId,
+  semesterCode: uiCourse.semesterCode
 });
 
-// Checks if the year/semester is editable
-function isYearEditable(year: number, semester: "Fall" | "Spring", currentYear: number, currentSemester: "Fall" | "Spring") {
-  console.log(`isYearEditable: year=${year}, semester=${semester}, currentYear=${currentYear}, currentSemester=${currentSemester}`);
+// Checks if the year/semester is editable based on actual calendar date
+function isYearEditable(academicYear: number, semester: "Fall" | "Spring", studentId: string) {
+  // Get the actual calendar year for this academic year
+  const calendarYear = studentDataService.getCalendarYearForAcademicYear(studentId, academicYear);
   
-  // Past years are never editable
-  if (year < currentYear) {
-    console.log(`  -> Past year, not editable`);
+  // Get current actual calendar date
+  const now = new Date();
+  const currentCalendarYear = now.getFullYear();
+  const currentMonth = now.getMonth(); // 0-11, where 0=Jan, 11=Dec
+  // Spring: Jan-Aug (months 0-7), Fall: Aug-Dec (months 8-11)
+  const currentCalendarSemester: "Fall" | "Spring" = currentMonth <= 7 ? "Spring" : "Fall";
+  
+  // Debug: Show what the system thinks the current date is
+  console.log(`Current date: ${now.toDateString()}, Year: ${currentCalendarYear}, Month: ${currentMonth}, Semester: ${currentCalendarSemester}`);
+  
+  console.log(`isYearEditable: academicYear=${academicYear}, semester=${semester}, calendarYear=${calendarYear}, currentCalendarYear=${currentCalendarYear}, currentCalendarSemester=${currentCalendarSemester}`);
+  
+  // Past calendar years are never editable
+  if (calendarYear < currentCalendarYear) {
+    console.log(`  -> Past calendar year (${calendarYear} < ${currentCalendarYear}), not editable`);
     return false;
   }
   
-  // Future years are always editable
-  if (year > currentYear) {
-    console.log(`  -> Future year, editable`);
+  // Future calendar years are always editable
+  if (calendarYear > currentCalendarYear) {
+    console.log(`  -> Future calendar year (${calendarYear} > ${currentCalendarYear}), editable`);
     return true;
   }
   
-  // For current year, current and future semesters are editable
-  if (year === currentYear) {
-    if (currentSemester === "Fall") {
-      // If currently in Fall, both Fall (current) and Spring (future) are editable
-      console.log(`  -> Current year, Fall semester, editable`);
-      return true;
-    } else if (currentSemester === "Spring") {
-      // If currently in Spring, only Spring (current) is editable
-      const editable = semester === "Spring";
-      console.log(`  -> Current year, Spring semester, ${semester} semester: ${editable ? 'editable' : 'not editable'}`);
+  // For current calendar year, only current and future semesters are editable
+  if (calendarYear === currentCalendarYear) {
+    if (currentCalendarSemester === "Fall") {
+      // If currently in Fall (Aug-Dec), only Fall (current) is editable, Spring is past
+      const editable = semester === "Fall";
+      console.log(`  -> Current calendar year, Fall semester (Aug-Dec), ${semester} semester: ${editable ? 'editable' : 'not editable (Spring already passed)'}`);
       return editable;
+    } else if (currentCalendarSemester === "Spring") {
+      // If currently in Spring (Jan-Aug), both Spring (current) and Fall (future) are editable
+      console.log(`  -> Current calendar year, Spring semester (Jan-Aug), ${semester} semester: editable`);
+      return true;
     }
   }
   
@@ -238,9 +253,10 @@ export default function StudentDashboard({ params }: { params: { id: string } })
                   selectedYear={selectedYear}
                   semesterLabel="Spring"
                   courses={courses}
-                  isEditable={isYearEditable(selectedYear, "Spring", student.currentYear, student.currentSemester)}
+                  isEditable={isYearEditable(selectedYear, "Spring", params.id)}
                   onAddCourse={() => openAddCourseModal(selectedYear, "Spring")}
                   onRemoveCourse={removeCourse}
+                  currentStudentId={params.id}
                 />
 
                 <SemesterColumn
@@ -248,9 +264,10 @@ export default function StudentDashboard({ params }: { params: { id: string } })
                   selectedYear={selectedYear}
                   semesterLabel="Fall"
                   courses={courses}
-                  isEditable={isYearEditable(selectedYear, "Fall", student.currentYear, student.currentSemester)}
+                  isEditable={isYearEditable(selectedYear, "Fall", params.id)}
                   onAddCourse={() => openAddCourseModal(selectedYear, "Fall")}
                   onRemoveCourse={removeCourse}
+                  currentStudentId={params.id}
                 />
               </div>
 
@@ -261,10 +278,7 @@ export default function StudentDashboard({ params }: { params: { id: string } })
           {/* Motivational Book */}
           <div className="mt-8 flex justify-center">
             <div className="w-full max-w-md">
-              <MotivationalBook 
-                currentSemester={student.currentSemester} 
-                currentYear={student.currentYear} 
-              />
+              <MotivationalBook />
             </div>
           </div>
         </TabsContent>

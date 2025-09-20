@@ -4,7 +4,8 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, CheckCircle2, Clock, Lock, X } from "lucide-react";
+import { Calendar, CheckCircle2, Clock, Lock, X, Info } from "lucide-react";
+import { useState } from "react";
 
 export type Course = {
   id: number | string;
@@ -14,18 +15,28 @@ export type Course = {
   semester: string; // "Fall 2024"
   year: number;     // 1..4
   status: "completed" | "in-progress" | "planned" | string;
+  courseId?: string; // For enrollment count lookup
+  semesterCode?: string; // For enrollment count lookup (e.g., "fa2024")
 };
 
 export default function CourseCard({
   course,
   isEditable,
   onRemove,
+  enrollmentCount,
 }: {
   course: Course;
   isEditable: boolean;
   onRemove?: (courseId: string | number) => void;
+  enrollmentCount?: number;
 }) {
+  const [showTooltip, setShowTooltip] = useState(false);
   const statusDisplay = getStatusDisplay(course.status);
+
+  // Debug logging
+  if (course.status === "planned") {
+    console.log(`CourseCard received - Course: ${course.code}, enrollmentCount: ${enrollmentCount}, isEditable: ${isEditable}`);
+  }
 
   const handleRemove = (e: React.MouseEvent) => {
     e.stopPropagation(); // Prevent card click
@@ -50,6 +61,32 @@ export default function CourseCard({
               {statusDisplay.icon}
               {statusDisplay.label}
             </Badge>
+            {course.status === "planned" && (
+              <div className="relative">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-6 w-6 p-0 text-yellow-500 hover:text-yellow-600 hover:bg-yellow-50 rounded-full bg-yellow-100 border border-yellow-300"
+                  onMouseEnter={() => setShowTooltip(true)}
+                  onMouseLeave={() => setShowTooltip(false)}
+                >
+                  <Info className="w-4 h-4" />
+                </Button>
+                {showTooltip && (
+                  <div className="absolute z-50 px-3 py-2 text-sm text-white bg-gray-900 rounded-md shadow-lg bottom-full left-1/2 transform -translate-x-1/2 mb-2 min-w-max">
+                    <p className="text-sm">
+                      {enrollmentCount === undefined 
+                        ? "Loading enrollment data..."
+                        : enrollmentCount === 0 
+                        ? "No students are taking this course this semester"
+                        : `${enrollmentCount} student${enrollmentCount === 1 ? '' : 's'} ${enrollmentCount === 1 ? 'is' : 'are'} taking this course this semester`
+                      }
+                    </p>
+                    <div className="absolute top-full left-1/2 transform -translate-x-1/2 border-4 border-transparent border-t-gray-900"></div>
+                  </div>
+                )}
+              </div>
+            )}
             {!isEditable && <span className="text-slate-400">🔒</span>}
           </div>
           <div className="flex items-center gap-2">

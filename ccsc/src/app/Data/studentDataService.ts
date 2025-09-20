@@ -24,6 +24,8 @@ export interface UICourse {
   semester: string;
   year: number;
   status: "completed" | "in-progress" | "planned";
+  courseId?: string; // For enrollment count lookup
+  semesterCode?: string; // For enrollment count lookup (e.g., "fa2024")
 }
 
 // Extended Student interface for UI
@@ -129,6 +131,11 @@ class StudentDataService {
     if (!this.initialized || !this.data) {
       throw new Error('StudentDataService not initialized. Call initialize() first.');
     }
+  }
+
+  // Public getter for data access
+  getData(): ParsedData | null {
+    return this.data;
   }
 
   // Get student by ID
@@ -304,6 +311,90 @@ class StudentDataService {
     }
   }
 
+  // Get count of other students taking the same course in the same semester
+  getCourseEnrollmentCount(crsId: string, semester: string, excludeStudentId?: string): number {
+    this.ensureInitialized();
+
+    console.log(`\n=== ENROLLMENT COUNT DEBUG ===`);
+    console.log(`CourseId: ${crsId}, Semester: ${semester}, ExcludeStudent: ${excludeStudentId}`);
+
+    // Debug: Show all planned data for this course/semester
+    const allPlannedForCourse = this.data!.planned.filter(p => p.crsId === crsId && p.sem === semester);
+    console.log(`All planned entries for ${crsId} in ${semester}:`, allPlannedForCourse);
+
+    // 1. Count students from planned courses (planned.csv)
+    const plannedCount = this.data!.planned.filter(p => 
+      p.crsId === crsId && 
+      p.sem === semester && 
+      p.stdId !== excludeStudentId
+    ).length;
+
+    console.log(`Planned count (excluding ${excludeStudentId}): ${plannedCount}`);
+
+    // 2. Count students from enrollments (enrollment.csv + section.csv)
+    const course = this.data!.courses.find(c => c.crsId === crsId);
+    if (!course) {
+      console.log(`Course ${crsId} not found in courses data`);
+      console.log(`Available courses:`, this.data!.courses.map(c => `${c.crsId}: ${c.deptCode} ${c.crsNum}`));
+      return plannedCount;
+    }
+
+    console.log(`Found course: ${course.deptCode} ${course.crsNum} - ${course.title}`);
+
+    // Find all sections that match this course and semester
+    const matchingSections = this.sections.filter(section => 
+      section.deptCode === course.deptCode && 
+      section.crsNum === course.crsNum && 
+      section.sem === semester
+    );
+
+    console.log(`Matching sections:`, matchingSections);
+
+    // Count students enrolled in these sections
+    const enrollmentCount = this.enrollments.filter(enrollment => {
+      const section = this.sections.find(s => s.secId === enrollment.secId);
+      if (!section) return false;
+      
+      return section.deptCode === course.deptCode && 
+             section.crsNum === course.crsNum && 
+             section.sem === semester && 
+             enrollment.stdId !== excludeStudentId;
+    }).length;
+
+    console.log(`Enrollment count (excluding ${excludeStudentId}): ${enrollmentCount}`);
+
+    const total = plannedCount + enrollmentCount;
+    console.log(`TOTAL: ${total} (${plannedCount} planned + ${enrollmentCount} enrolled)`);
+    console.log(`=== END DEBUG ===\n`);
+
+    return total;
+  }
+
+  // Test method to verify enrollment counting
+  testEnrollmentCount(): void {
+    this.ensureInitialized();
+    
+    console.log("=== TESTING ENROLLMENT COUNT ===");
+    console.log("Data initialized:", !!this.getData());
+    console.log("Planned data length:", this.getData()?.planned?.length || 0);
+    console.log("Sections data length:", this.sections?.length || 0);
+    console.log("Enrollments data length:", this.enrollments?.length || 0);
+    
+    // Test Case 1: Course C012 in fa2025 (should have 4 students: S014, S016, S026, S020)
+    const test1 = this.getCourseEnrollmentCount('C012', 'fa2025', 'S014');
+    console.log(`Test 1 - C012 in fa2025 (excluding S014): Expected 3, Got ${test1}`);
+    
+    // Test Case 2: Course C003 in fa2025 (should have 3 students: S024, S028, S019)
+    const test2 = this.getCourseEnrollmentCount('C003', 'fa2025', 'S024');
+    console.log(`Test 2 - C003 in fa2025 (excluding S024): Expected 2, Got ${test2}`);
+    
+    // Test Case 3: Course C007 in sp2026 (should have 7 students)
+    const test3 = this.getCourseEnrollmentCount('C007', 'sp2026', 'S008');
+    console.log(`Test 3 - C007 in sp2026 (excluding S008): Expected 6, Got ${test3}`);
+    
+    console.log("=== END TESTING ===");
+  }
+
   getStudentCourses(stdId: string): UICourse[] {
     this.ensureInitialized();
     
@@ -332,6 +423,13 @@ class StudentDataService {
       const section = this.sections.find(s => s.secId === enrollment.secId);
       
       if (section) {
+        // Find the course details
+        const course = this.data!.courses.find(c => 
+          c.deptCode === section.deptCode && c.crsNum === section.crsNum
+        );
+        
+        if (!course) continue; // Skip if course not found
+        
         // Parse semester from section data (e.g., "sp2025", "fa2024")
         const { year: actualYear, semester } = this.parseSemester(section.sem);
         
@@ -371,15 +469,20 @@ class StudentDataService {
         
         console.log(`Enrollment Course: ${courseCode}, Year: ${actualYear}, Semester: ${semester}, Status: ${status}`);
         
-        courses.push({
+        const uiCourse = {
           id: `enrollment-${enrollment.secId}-${stdId}`,
           code: courseCode,
           name: courseName,
           credits: credits,
           semester: this.formatSemester(section.sem),
           year: academicYear,
-          status
-        });
+          status,
+          courseId: course.crsId,
+          semesterCode: section.sem
+        };
+        
+        console.log(`Created enrollment course:`, uiCourse);
+        courses.push(uiCourse);
       }
     }
     
@@ -427,15 +530,20 @@ class StudentDataService {
         
         console.log(`Planned Course: ${course.title}, Code: ${courseCode}, Year: ${actualYear}, Semester: ${semester}, Status: ${status}`);
         
-        courses.push({
+        const uiCourse = {
           id: `planned-${course.crsId}-${stdId}`,
           code: courseCode,
           name: course.title,
           credits: course.minHours, // Use minHours as credits
           semester: this.formatSemester(planned.sem),
           year: academicYear,
-          status
-        });
+          status,
+          courseId: course.crsId,
+          semesterCode: planned.sem
+        };
+        
+        console.log(`Created planned course:`, uiCourse);
+        courses.push(uiCourse);
       }
     }
     

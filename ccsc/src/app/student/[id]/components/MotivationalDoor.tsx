@@ -3,113 +3,54 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 
-interface MotivationalBookProps {
-  currentSemester: string;
-  currentYear: number;
-}
-
-const motivationalQuotes = {
-  "Year 1": {
-    "Spring": [
-      "🌟 Welcome to your academic journey! Every expert was once a beginner.",
-      "📚 Your first year is about exploration and growth. Embrace the learning process!",
-      "🎯 You're building the foundation for success. Take it one step at a time.",
-      "💪 Fresh start, fresh possibilities! Your potential is limitless."
-    ],
-    "Fall": [
-      "🍂 New beginnings bring new opportunities. You've got this!",
-      "📖 Every page you turn is a step closer to your dreams.",
-      "🚀 Launch into your academic adventure with confidence!",
-      "⭐ The best time to plant a tree was 20 years ago. The second best time is now!"
-    ]
-  },
-  "Year 2": {
-    "Spring": [
-      "🌸 You're finding your rhythm! Keep building on your foundation.",
-      "🎓 Halfway through your journey - you're stronger than you know!",
-      "💡 Experience is the best teacher. You're learning and growing every day.",
-      "🌟 Your dedication is paying off. Keep pushing forward!"
-    ],
-    "Fall": [
-      "🍁 You're gaining momentum! Your hard work is showing results.",
-      "📈 Progress, not perfection. You're exactly where you need to be.",
-      "🎯 Focus on your goals. You're closer than you think!",
-      "💪 Challenges make you stronger. You've got the resilience to succeed!"
-    ]
-  },
-  "Year 3": {
-    "Spring": [
-      "🌺 You're in the home stretch! Your expertise is growing.",
-      "🎓 Junior year wisdom: You know what works for you now.",
-      "🚀 You're building real skills and knowledge. Keep the momentum!",
-      "⭐ Three years of growth - you're becoming who you're meant to be!"
-    ],
-    "Fall": [
-      "🍂 Senior year energy! You're almost at the finish line.",
-      "🏆 Your hard work is about to pay off. Stay focused!",
-      "🎯 The final push! You've come too far to give up now.",
-      "💎 You're polishing your skills to perfection. Almost there!"
-    ]
-  },
-  "Year 4": {
-    "Spring": [
-      "🌸 Graduation season! You've transformed into a scholar.",
-      "🎓 The finish line is in sight! You're about to achieve your goal.",
-      "🏆 Four years of dedication - you're ready for the world!",
-      "⭐ You've grown from a student to a graduate. Congratulations!"
-    ],
-    "Fall": [
-      "🍁 Your final semester! You're writing the last chapter of this journey.",
-      "🎯 The culmination of years of hard work. You're almost there!",
-      "💪 You've overcome every challenge. One more push to victory!",
-      "🌟 You're not just finishing a degree - you're launching your future!"
-    ]
-  }
-};
-
-export default function MotivationalBook({ currentSemester, currentYear }: MotivationalBookProps) {
+export default function MotivationalBook() {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedQuote, setSelectedQuote] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
-  const getAcademicYear = (year: number): string => {
-    if (year <= 1) return "Year 1";
-    if (year <= 2) return "Year 2";
-    if (year <= 3) return "Year 3";
-    return "Year 4";
-  };
-
-  const getSemesterType = (semester: string): "Spring" | "Fall" => {
-    return semester.toLowerCase().includes("spring") ? "Spring" : "Fall";
-  };
-
   const fetchQuote = async () => {
+    const fetchId = Math.random().toString(36).substr(2, 9);
+    
     try {
-      setIsLoading(true);
-      // Try to fetch from quotes API
-      const response = await fetch('https://api.quotable.io/random?tags=motivational,success,education');
-      if (response.ok) {
-        const data = await response.json();
-        return data.content;
+      console.log(`[${fetchId}] Fetching quote from API...`);
+      const timestamp = Date.now();
+      const res = await fetch(`/api/quote?_t=${timestamp}&id=${fetchId}`, { 
+        cache: "no-store",
+        headers: {
+          'Cache-Control': 'no-cache, no-store, must-revalidate',
+          'Pragma': 'no-cache',
+          'Expires': '0'
+        }
+      });
+      console.log(`[${fetchId}] Response status:`, res.status, 'ok:', res.ok);
+      
+      if (res.ok) {
+        const data = await res.json();
+        console.log(`[${fetchId}] Response data:`, data);
+        
+        if (data?.ok && data?.quote) {
+          console.log(`[${fetchId}] Success! Quote from ${data.source}:`, data.quote);
+          return data.quote;
+        } else {
+          console.log(`[${fetchId}] API returned data but no valid quote:`, data);
+          throw new Error('No valid quote in response');
+        }
+      } else {
+        console.log(`[${fetchId}] API response not ok, status:`, res.status);
+        throw new Error(`API returned status ${res.status}`);
       }
     } catch (error) {
-      console.log('API fetch failed, using fallback quotes');
+      console.log(`[${fetchId}] API fetch failed:`, error);
+      // Return a default study/success focused message if all APIs fail
+      return "📚 Success is the sum of small efforts repeated day in and day out. Keep studying, keep growing! 🎓";
     }
-    
-    // Fallback to local quotes
-    const academicYear = getAcademicYear(currentYear);
-    const semesterType = getSemesterType(currentSemester);
-    
-    const quotes = motivationalQuotes[academicYear as keyof typeof motivationalQuotes]?.[semesterType] || [
-      "🌟 You're on an amazing journey! Keep believing in yourself!",
-      "💪 Every challenge is an opportunity to grow stronger!",
-      "🎯 Your dedication will lead you to success!"
-    ];
-    
-    return quotes[Math.floor(Math.random() * quotes.length)];
   };
 
   const openBook = async () => {
+    // Clear previous quote and show loading
+    setSelectedQuote("");
+    setIsLoading(true);
+    
     const quote = await fetchQuote();
     setSelectedQuote(quote);
     setIsOpen(true);
@@ -135,17 +76,45 @@ export default function MotivationalBook({ currentSemester, currentYear }: Motiv
         <div className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${
           isOpen ? 'opacity-0' : 'opacity-100'
         }`}>
-          <Card className="w-full h-full bg-gradient-to-br from-yellow-400 via-yellow-500 to-yellow-600 border-0 shadow-2xl">
-            <CardContent className="p-6 h-full flex flex-col justify-center items-center text-center">
-              <div className="text-5xl mb-4">📖</div>
-              <h3 className="text-xl font-bold text-yellow-900 mb-2">Book of Motivation</h3>
-              <p className="text-yellow-800 text-sm mb-4">
-                {isLoading ? "Fetching inspiration..." : "Click to open and read"}
-              </p>
-              <div className="text-2xl animate-bounce">📚</div>
+          <Card className="w-full h-full bg-gradient-to-br from-yellow-300 via-yellow-400 to-yellow-500 border-0 shadow-2xl hover:shadow-3xl transition-all duration-300">
+            <CardContent className="p-6 h-full flex flex-col justify-center items-center text-center relative overflow-hidden">
+              {/* Cute decorative elements */}
+              <div className="absolute top-2 right-2 text-yellow-600 text-lg animate-pulse">✨</div>
+              <div className="absolute top-4 left-2 text-yellow-700 text-sm animate-bounce delay-100">🌟</div>
+              <div className="absolute bottom-2 right-4 text-yellow-600 text-sm animate-pulse delay-200">💫</div>
               
-              {/* Book spine effect */}
-              <div className="absolute left-0 top-0 w-2 h-full bg-gradient-to-b from-yellow-700 to-yellow-600"></div>
+              {/* Main book icon with cute animation */}
+              <div className="text-6xl mb-4 animate-bounce hover:scale-110 transition-transform duration-300">📚</div>
+              
+              {/* Cute title with gradient text */}
+              <h3 className="text-2xl font-bold bg-gradient-to-r from-yellow-800 to-yellow-900 bg-clip-text text-transparent mb-3">
+                Book of Magic ✨
+              </h3>
+              
+              {/* Cute subtitle */}
+              <p className="text-yellow-700 text-sm mb-4 font-medium">
+                {isLoading ? "🪄 Casting inspiration spell..." : "🌟 Tap to discover your motivation!"}
+              </p>
+              
+              {/* Cute animated elements */}
+              <div className="flex items-center gap-2 mb-2">
+                <div className="text-2xl animate-bounce">📖</div>
+                <div className="text-lg animate-pulse">✨</div>
+                <div className="text-2xl animate-bounce delay-100">📚</div>
+              </div>
+              
+              {/* Cute sparkle trail */}
+              <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-1">
+                <div className="text-yellow-500 text-xs animate-ping">✨</div>
+                <div className="text-yellow-600 text-xs animate-ping delay-100">⭐</div>
+                <div className="text-yellow-500 text-xs animate-ping delay-200">✨</div>
+              </div>
+              
+              {/* Enhanced book spine with cute details */}
+              <div className="absolute left-0 top-0 w-3 h-full bg-gradient-to-b from-yellow-600 to-yellow-700 rounded-l-lg"></div>
+              <div className="absolute left-1 top-4 w-1 h-8 bg-yellow-500 rounded-full"></div>
+              <div className="absolute left-1 top-16 w-1 h-6 bg-yellow-500 rounded-full"></div>
+              <div className="absolute left-1 top-28 w-1 h-4 bg-yellow-500 rounded-full"></div>
             </CardContent>
           </Card>
         </div>
@@ -154,33 +123,62 @@ export default function MotivationalBook({ currentSemester, currentYear }: Motiv
         <div className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${
           isOpen ? 'opacity-100' : 'opacity-0'
         }`} style={{ transform: 'rotateY(180deg)' }}>
-          <Card className="w-full h-full bg-gradient-to-br from-yellow-50 to-yellow-100 border-0 shadow-2xl">
-            <CardContent className="p-6 h-full flex flex-col justify-center items-center text-center relative">
-              <div className="text-3xl mb-4">✨</div>
-              <div className="bg-white/90 backdrop-blur rounded-xl p-6 shadow-lg mb-4 max-w-xs min-h-[120px] flex items-center justify-center">
+          <Card className="w-full h-full bg-gradient-to-br from-yellow-50 via-yellow-100 to-yellow-200 border-0 shadow-2xl">
+            <CardContent className="p-6 h-full flex flex-col justify-center items-center text-center relative overflow-hidden">
+              {/* Cute decorative elements for the pages */}
+              <div className="absolute top-2 right-2 text-yellow-400 text-lg animate-pulse">✨</div>
+              <div className="absolute top-4 left-2 text-yellow-500 text-sm animate-bounce delay-100">🌟</div>
+              <div className="absolute bottom-2 right-4 text-yellow-400 text-sm animate-pulse delay-200">💫</div>
+              
+              {/* Cute magic wand icon */}
+              <div className="text-4xl mb-4 animate-bounce">🪄</div>
+              
+              {/* Cute quote container with magical styling */}
+              <div className="bg-gradient-to-br from-white/95 to-yellow-50/95 backdrop-blur rounded-2xl p-6 shadow-xl mb-4 max-w-xs min-h-[140px] flex items-center justify-center relative border-2 border-yellow-200">
+                {/* Cute corner decorations */}
+                <div className="absolute top-2 left-2 text-yellow-400 text-sm">✨</div>
+                <div className="absolute top-2 right-2 text-yellow-400 text-sm">✨</div>
+                <div className="absolute bottom-2 left-2 text-yellow-400 text-sm">✨</div>
+                <div className="absolute bottom-2 right-2 text-yellow-400 text-sm">✨</div>
+                
                 {isLoading ? (
-                  <div className="flex items-center gap-2 text-yellow-600">
-                    <div className="animate-spin w-4 h-4 border-2 border-yellow-500 border-t-transparent rounded-full"></div>
-                    <span className="text-sm">Loading inspiration...</span>
+                  <div className="flex flex-col items-center gap-3 text-yellow-600">
+                    <div className="animate-spin w-6 h-6 border-3 border-yellow-500 border-t-transparent rounded-full"></div>
+                    <span className="text-sm font-medium">🪄 Casting magic...</span>
                   </div>
                 ) : (
-                  <p className="text-slate-800 text-base font-medium leading-relaxed">
+                  <p className="text-slate-800 text-base font-medium leading-relaxed text-center">
                     {selectedQuote}
                   </p>
                 )}
               </div>
+              
+              {/* Cute close hint */}
+              <div className="text-yellow-600 text-xs font-medium animate-pulse">
+                ✨ Tap to close ✨
+              </div>
+              
+              {/* Enhanced book spine for the back */}
+              <div className="absolute left-0 top-0 w-3 h-full bg-gradient-to-b from-yellow-400 to-yellow-500 rounded-l-lg"></div>
+              <div className="absolute left-1 top-4 w-1 h-8 bg-yellow-300 rounded-full"></div>
+              <div className="absolute left-1 top-16 w-1 h-6 bg-yellow-300 rounded-full"></div>
+              <div className="absolute left-1 top-28 w-1 h-4 bg-yellow-300 rounded-full"></div>
             </CardContent>
           </Card>
         </div>
       </div>
 
-      {/* Floating sparkles when open */}
+      {/* Cute floating sparkles when open */}
       {isOpen && (
         <>
-          <div className="absolute top-4 left-8 text-yellow-400 animate-ping text-lg">✨</div>
-          <div className="absolute top-8 right-8 text-pink-400 animate-ping delay-100 text-lg">⭐</div>
-          <div className="absolute bottom-8 left-12 text-blue-400 animate-ping delay-200 text-lg">🌟</div>
-          <div className="absolute bottom-4 right-12 text-green-400 animate-ping delay-300 text-lg">💫</div>
+          <div className="absolute top-4 left-8 text-yellow-400 animate-ping text-xl">✨</div>
+          <div className="absolute top-8 right-8 text-yellow-500 animate-ping delay-100 text-lg">⭐</div>
+          <div className="absolute bottom-8 left-12 text-yellow-400 animate-ping delay-200 text-xl">🌟</div>
+          <div className="absolute bottom-4 right-12 text-yellow-500 animate-ping delay-300 text-lg">💫</div>
+          <div className="absolute top-12 left-1/2 text-yellow-400 animate-ping delay-400 text-sm">✨</div>
+          <div className="absolute bottom-12 right-1/3 text-yellow-500 animate-ping delay-500 text-sm">⭐</div>
+          <div className="absolute top-1/2 left-4 text-yellow-400 animate-ping delay-600 text-sm">🌟</div>
+          <div className="absolute top-1/2 right-4 text-yellow-500 animate-ping delay-700 text-sm">💫</div>
         </>
       )}
 
