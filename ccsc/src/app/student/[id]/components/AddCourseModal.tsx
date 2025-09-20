@@ -23,6 +23,7 @@ interface AddCourseModalProps {
   year: number;
   semester: "Fall" | "Spring";
   availableCourses: AvailableCourse[];
+  existingCourses?: Course[];
 }
 
 export default function AddCourseModal({
@@ -31,7 +32,8 @@ export default function AddCourseModal({
   onAddCourse,
   year,
   semester,
-  availableCourses
+  availableCourses,
+  existingCourses = []
 }: AddCourseModalProps) {
   const [selectedCourseId, setSelectedCourseId] = useState<string>("");
   const [error, setError] = useState<string>("");
@@ -112,16 +114,21 @@ export default function AddCourseModal({
                   required
                 >
                   <option value="">Choose a course...</option>
-                  {availableCourses.map((course) => {
-                    const creditDisplay = course.minHours === course.maxHours 
-                      ? `${course.credits} credits`
-                      : `${course.minHours}-${course.maxHours} credits`;
-                    return (
-                      <option key={course.crsId} value={course.crsId}>
-                        {course.code} - {course.name} ({creditDisplay})
-                      </option>
-                    );
-                  })}
+                  {availableCourses
+                    .filter(course => !existingCourses.some(existing => 
+                      existing.code === course.code && 
+                      existing.semester === `${semester} ${2022 + year}`
+                    ))
+                    .map((course) => {
+                      const creditDisplay = course.minHours === course.maxHours 
+                        ? `${course.credits} credits`
+                        : `${course.minHours}-${course.maxHours} credits`;
+                      return (
+                        <option key={course.crsId} value={course.crsId}>
+                          {course.code} - {course.name} ({creditDisplay})
+                        </option>
+                      );
+                    })}
                 </select>
               </div>
 
@@ -150,7 +157,8 @@ export default function AddCourseModal({
             </>
           )}
 
-          <DialogFooter className="gap-4 pt-6">
+          <DialogFooter>
+            <div className="gap-4 pt-6 flex justify-end">
             <Button
               type="button"
               variant="outline"
@@ -169,6 +177,7 @@ export default function AddCourseModal({
                 </span>
               </Button>
             )}
+            </div>
           </DialogFooter>
         </form>
       </DialogContent>
