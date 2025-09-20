@@ -15,7 +15,7 @@ The CCSC Academic Management System is designed to streamline the academic plann
 - **📱 Responsive Design**: Modern UI with glassmorphism effects and mobile support
 - **🔄 Undo/Redo System**: Full history management for course planning changes
 
-<img width="652" height="941" alt="image" src="https://github.com/user-attachments/assets/ace3282e-24ee-43a7-9cd8-bae26f222b25" />
+
 
 
 
@@ -130,6 +130,8 @@ ccsc/
 - **Student Overview**: Access to all student academic plans
 - **Conflict Reports**: Detailed scheduling conflict breakdowns
 - **Statistic Reports**: Detailed student body, class, and semester statistic report
+
+  <img width="652" height="941" alt="image" src="https://github.com/user-attachments/assets/ace3282e-24ee-43a7-9cd8-bae26f222b25" />
 
 ### Analytics & Statistics
 - **Enrollment Trends**: Course popularity and capacity analysis
