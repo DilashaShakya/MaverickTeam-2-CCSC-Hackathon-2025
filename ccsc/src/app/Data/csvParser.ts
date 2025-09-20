@@ -170,18 +170,18 @@ export interface ParsedData {
 }
 
 /**
- * Parse all CSV files from the public folder
- * This is the client-side version that fetches CSV files from the public directory
+ * Parse all CSV files from the API endpoint
+ * This fetches CSV files from the Resources directory via the API
  */
 export async function parseAllCSVFilesFromPublic(): Promise<ParsedData> {
   try {
     const [coursesRes, studentsRes, sectionsRes, enrollmentsRes, offeringsRes, plannedRes] = await Promise.all([
-      fetch('/Resources/course.csv'),
-      fetch('/Resources/student.csv'),
-      fetch('/Resources/section.csv'),
-      fetch('/Resources/enrollment.csv'),
-      fetch('/Resources/offering.csv'),
-      fetch('/Resources/planned.csv')
+      fetch('/api/csv/course.csv'),
+      fetch('/api/csv/student.csv'),
+      fetch('/api/csv/section.csv'),
+      fetch('/api/csv/enrollment.csv'),
+      fetch('/api/csv/offering.csv'),
+      fetch('/api/csv/planned.csv')
     ]);
 
     if (!coursesRes.ok || !studentsRes.ok || !sectionsRes.ok || !enrollmentsRes.ok || !offeringsRes.ok || !plannedRes.ok) {
@@ -206,6 +206,6 @@ export async function parseAllCSVFilesFromPublic(): Promise<ParsedData> {
       planned: parsePlanned(plannedText)
     };
   } catch (error) {
-    throw new Error(`Failed to parse CSV files from public folder: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    throw new Error(`Failed to parse CSV files from API: ${error instanceof Error ? error.message : 'Unknown error'}`);
   }
 }

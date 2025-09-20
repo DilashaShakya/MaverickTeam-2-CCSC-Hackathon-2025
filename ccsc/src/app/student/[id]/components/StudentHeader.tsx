@@ -116,7 +116,10 @@ export default function StudentHeader({
               <div>
                 <p className="text-3xl font-bold text-black">{degreeProgressPercent}%</p>
                 <Progress value={degreeProgressPercent} className="mt-3 bg-gray-300 progress-black" />
-                <p className="text-xs text-black/60 mt-1">based on graduation</p>
+                <div>
+                  <p className="text-xs text-black/60 mt-1">based on graduation</p>
+                  <p className="text-sm text-slate-500">{totalCredits} / {requiredCredits} credits</p>
+                </div>
               </div>
             </div>
           </CardContent>
