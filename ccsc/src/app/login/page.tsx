@@ -11,9 +11,11 @@ export default function LoginPage() {
   const [formData, setFormData] = useState({ studentId: "", password: "", role: "student" });
   const [errors, setErrors] = useState<{ studentId?: string; password?: string; general?: string }>({});
   const [submitting, setSubmitting] = useState(false);
-  const [theme, setTheme] = useState<"yellow" | "blue">("yellow");
   const [isLoaded, setIsLoaded] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  
+  // Auto-switch theme based on role: yellow for student, blue for advisor
+  const theme = formData.role === "advisor" ? "blue" : "yellow";
   const router = useRouter();
   const { showPreloader, hidePreloader } = usePreloader(2000);
 
