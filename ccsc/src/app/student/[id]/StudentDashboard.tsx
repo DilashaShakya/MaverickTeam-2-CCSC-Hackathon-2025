@@ -198,7 +198,6 @@ export default function StudentDashboard({ params }: { params: { id: string } })
       <StudentHeader
         name={student.name}
         studentId={student.stdId}
-        major="Computer Science" // Default major since not in CSV
         expectedGraduation={formatGraduationDate(student.expGradDate)}
         totalCredits={student.totalCredits}
         requiredCredits={student.requiredCredits}

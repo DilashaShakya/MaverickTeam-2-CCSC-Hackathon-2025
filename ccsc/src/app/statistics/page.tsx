@@ -61,8 +61,6 @@ interface SemesterStats {
   studentsActual: number;
   coursesOffered: number;
   averageCoursesPerStudent: number;
-  conflictRate: number;
-  enrollmentCompletionRate: number;
   hasActualEnrollments: boolean;
 }
 
@@ -70,7 +68,6 @@ interface OverallStats {
   totalPlannedEnrollments: number;
   totalActualEnrollments: number;
   totalConflicts: number;
-  conflictRate: number;
   averageConflictsPerStudent: number;
 }
 
@@ -468,7 +465,7 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
       </div>
 
       {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -494,34 +491,6 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
             <p className="text-sm text-gray-600 mt-2">Completed enrollments</p>
           </CardContent>
         </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <TrendingUp className="h-5 w-5" />
-              Completion Rate
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-purple-600">
-              {stats.totalPlannedEnrollments > 0 ? stats.enrollmentCompletionRate.toFixed(1) : 'N/A'}
-            </div>
-            <p className="text-sm text-gray-600 mt-2">Planned vs actual</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5" />
-              Conflict Rate
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-red-600">{stats.conflictRate.toFixed(1)}%</div>
-            <p className="text-sm text-gray-600 mt-2">Students with conflicts</p>
-          </CardContent>
-        </Card>
       </div>
 
       {/* Enrollment Comparison - Only show if we have both planned and actual data */}
@@ -536,7 +505,6 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
               {topPlannedCourses.map((plannedItem, index) => {
                 const actualItem = stats.actualEnrollmentByCourse.find(a => a.course.crsId === plannedItem.course.crsId);
                 const actualCount = actualItem?.enrollmentCount || 0;
-                const completionRate = plannedItem.enrollmentCount > 0 ? (actualCount / plannedItem.enrollmentCount) * 100 : 0;
                 
                 return (
                   <div key={plannedItem.course.crsId} className="flex items-center justify-between p-3 border rounded-lg">
@@ -551,12 +519,6 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
                       <div className="text-right">
                         <div className="text-sm text-gray-600">Planned: {plannedItem.enrollmentCount}</div>
                         <div className="text-sm text-gray-600">Actual: {actualCount}</div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Progress value={completionRate} className="w-24" />
-                        <Badge variant={completionRate >= 80 ? "default" : completionRate >= 50 ? "secondary" : "destructive"}>
-                          {completionRate.toFixed(0)}%
-                        </Badge>
                       </div>
                     </div>
                   </div>
@@ -665,18 +627,8 @@ function SemesterStatistics({ stats }: { stats: SemesterStats }) {
           <CardContent>
             <div className="space-y-2">
               <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Completion Rate:</span>
-                <span className="font-medium text-green-600">
-                  {stats.totalPlannedEnrollments > 0 ? `${stats.enrollmentCompletionRate.toFixed(1)}%` : 'N/A'}
-                </span>
-              </div>
-              <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Total Conflicts:</span>
                 <span className="font-medium text-red-600">{stats.totalConflicts}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-sm text-gray-600">Conflict Rate:</span>
-                <span className="font-medium text-red-600">{stats.conflictRate.toFixed(1)}%</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-sm text-gray-600">Avg Courses/Student:</span>
@@ -801,17 +753,6 @@ function calculateSemesterStats(planned: Planned[], sections: Section[], courses
   const conflicts = findConflicts(planned, selectedSemester);
   const totalConflicts = conflicts.length;
   
-  // Calculate conflict rate as percentage of students with conflicts
-  const studentsWithConflicts = new Set();
-  conflicts.forEach(conflict => {
-    conflict.stdIds.forEach(stdId => studentsWithConflicts.add(stdId));
-  });
-  
-  const conflictRate = studentsPlanned > 0 ? (studentsWithConflicts.size / studentsPlanned) * 100 : 0;
-  
-  // Calculate enrollment completion rate
-  const enrollmentCompletionRate = totalPlannedEnrollments > 0 ? (totalActualEnrollments / totalPlannedEnrollments) * 100 : 0;
-  
   // Planned enrollment by course
   const plannedCourseEnrollmentCount: Record<string, number> = {};
   semesterPlanned.forEach(p => {
@@ -866,8 +807,6 @@ function calculateSemesterStats(planned: Planned[], sections: Section[], courses
     studentsActual,
     coursesOffered,
     averageCoursesPerStudent,
-    conflictRate,
-    enrollmentCompletionRate,
     hasActualEnrollments: totalActualEnrollments > 0
   };
 }
@@ -877,20 +816,12 @@ function calculateOverallStats(students: Student[], planned: Planned[], enrollme
   const totalActualEnrollments = enrollments.length;
   const totalConflicts = conflicts.length;
   
-  // Calculate overall conflict rate as percentage of students with conflicts
-  const studentsWithConflicts = new Set();
-  conflicts.forEach(conflict => {
-    conflict.stdIds.forEach(stdId => studentsWithConflicts.add(stdId));
-  });
-  
-  const conflictRate = students.length > 0 ? (studentsWithConflicts.size / students.length) * 100 : 0;
   const averageConflictsPerStudent = students.length > 0 ? totalConflicts / students.length : 0;
   
   return {
     totalPlannedEnrollments,
     totalActualEnrollments,
     totalConflicts,
-    conflictRate,
     averageConflictsPerStudent
   };
 }

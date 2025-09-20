@@ -13,19 +13,23 @@ import {
   } from './interfaces';
 
 function getPlannedEnrollmentPerCourse(planned: Planned[], sem: string): plannedCourse[] {
-    let plannedCourses: plannedCourse[] = [];
+    // Use a Map to efficiently track students per course and avoid duplicates
+    const courseStudentMap = new Map<string, Set<string>>();
 
     planned.forEach(plannedItem => {
         if (plannedItem.sem === sem) {
-            const existingCourse = plannedCourses.find(pc => pc.crsId === plannedItem.crsId);
-            if (existingCourse) {
-                existingCourse.stdIds.push(plannedItem.stdId);
-            } else {
-                plannedCourses.push({crsId: plannedItem.crsId, stdIds: [plannedItem.stdId]});
+            if (!courseStudentMap.has(plannedItem.crsId)) {
+                courseStudentMap.set(plannedItem.crsId, new Set());
             }
+            courseStudentMap.get(plannedItem.crsId)!.add(plannedItem.stdId);
         }
     });
-    return plannedCourses;
+
+    // Convert Map to plannedCourse array
+    return Array.from(courseStudentMap.entries()).map(([crsId, studentSet]) => ({
+        crsId,
+        stdIds: Array.from(studentSet)
+    }));
 }
 
 export function findConflicts(planned: Planned[], sem: string) {
@@ -34,10 +38,10 @@ export function findConflicts(planned: Planned[], sem: string) {
 
     for (let i = 0; i < plannedCourses.length; i++) { 
         for (let j = i + 1; j < plannedCourses.length; j++) { 
-            let course1Students = plannedCourses[i].stdIds;
-            let course2Students = plannedCourses[j].stdIds;
+            let course1StudentsSet = new Set(plannedCourses[i].stdIds);
+            let course2StudentsSet = new Set(plannedCourses[j].stdIds);
 
-            let conflictingStudents = course1Students.filter(student => course2Students.includes(student));
+            let conflictingStudents = plannedCourses[i].stdIds.filter(student => course2StudentsSet.has(student));
 
             if (conflictingStudents.length > 0) {
                 conflicts.push({crsId1: plannedCourses[i].crsId, crsId2: plannedCourses[j].crsId, stdIds: conflictingStudents});
