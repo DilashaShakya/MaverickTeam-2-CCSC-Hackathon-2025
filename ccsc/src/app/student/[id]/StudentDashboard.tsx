@@ -428,8 +428,8 @@ export default function StudentDashboard({ params }: { params: { id: string } })
                           selectedYear={selectedYear}
                           semesterLabel="Spring"
                           courses={courses}
-                          isEditable={isYearEditable(selectedYear, "Spring", params.id)}
-                          onAddCourse={() => openAddCourseModal(selectedYear, "Spring")}
+                          isEditable={isYearEditable(selectedYear - 1, "Spring", params.id)}
+                          onAddCourse={() => openAddCourseModal(selectedYear - 1, "Spring")}
                           onRemoveCourse={removeCourse}
                           currentStudentId={params.id}
                         />
