@@ -1,4 +1,4 @@
-# CCSC Academic Management System
+# Beacon - Your Academic Advising Tool
 
 A comprehensive academic planning and management system built for the CCSC Hackathon. This Next.js application provides tools for students and advisors to manage course planning, track academic progress, and analyze scheduling conflicts.
 
@@ -8,12 +8,14 @@ The CCSC Academic Management System is designed to streamline the academic plann
 
 ### Key Features
 
-- **🎓 Student Dashboard**: Interactive academic planning with drag-and-drop course management
+- **🎓 Student Dashboard**: Interactive academic planning
+- **🔄 Undo/Redo System**: Full history management for course planning changes
 - **👨‍🏫 Advisor Portal**: Comprehensive oversight tools and conflict analysis
 - **📊 Statistics & Analytics**: Detailed reporting on course enrollment and conflicts
-- **⚡ Real-time Conflict Detection**: Advanced algorithms to identify scheduling conflicts
-- **📱 Responsive Design**: Modern UI with glassmorphism effects and mobile support
-- **🔄 Undo/Redo System**: Full history management for course planning changes
+
+## 📸 Screenshots
+
+The `Screenshots/` folder contains screenshots of the application's key features:
 
 ## 🚀 Getting Started
 
@@ -102,14 +104,24 @@ ccsc/
 - **Credit Monitoring**: Track credit hours
 - **Graduation Timeline**: Visual countdown to graduation
 
+<img width="1844" height="872" alt="491918376-157e87ed-609c-429d-9aad-df7d440e5a6e" src="https://github.com/user-attachments/assets/f7164383-db79-42d0-b1f6-9da53e18364e" />
+
+<img width="1861" height="929" alt="491918277-5955ea04-d4ad-43a7-9d0c-4947c75929e3" src="https://github.com/user-attachments/assets/df3cf09c-de56-4ade-b273-dea76f529d93" />
+
 ### Advisor Dashboard
 - **Student Overview**: Access to all student academic plans
 - **Conflict Reports**: Detailed scheduling conflict breakdowns
 - **Statistic Reports**: Detailed student body, class, and semester statistic report
 
+<img width="1713" height="1275" alt="Screenshot 2025-09-20 085443" src="https://github.com/user-attachments/assets/fa1a1e62-ecaa-4a00-b748-b8b98bbaccfc" />
+
 ### Analytics & Statistics
 - **Enrollment Trends**: Course popularity and capacity analysis
 - **Reporting Tools**: Generate comprehensive conflict reports
+
+<img width="2560" height="1272" alt="Matrix" src="https://github.com/user-attachments/assets/ad84bbfb-e877-439d-bd30-1f027186096c" />
+
+<img width="2558" height="1271" alt="Courses" src="https://github.com/user-attachments/assets/4add721d-cebc-4098-bc58-761fb9350e04" />
 
 ## 🔍 Data Management
 
@@ -127,5 +139,3 @@ The application features a sophisticated conflict detection system that analyzes
 - **Rarity Score**: Impact on students taking rare or limited courses  
 - **Seniority Score**: Priority weighting for graduating seniors
 - **Total Impact**: Comprehensive conflict severity assessment
-
-This project was developed for the CCSC Hackathon
