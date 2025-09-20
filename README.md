@@ -120,10 +120,9 @@ ccsc/
 <img width="1840" height="887" alt="image" src="https://github.com/user-attachments/assets/bd956ae8-5869-4836-b266-5c3861f74e8d" />
 <img width="910" height="344" alt="image" src="https://github.com/user-attachments/assets/88722c70-abb7-4829-8a77-7bfecff633df" />
 
+<img width="1851" height="901" alt="image" src="https://github.com/user-attachments/assets/1abe8244-6b00-4804-b406-51de5804293a" />
 
-
-
-
+<img width="1895" height="479" alt="image" src="https://github.com/user-attachments/assets/dfa6075c-731f-4cf6-bba8-ede810257d39" />
 
 
 ### Advisor Dashboard
