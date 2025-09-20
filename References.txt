@@ -4,3 +4,4 @@ Next.js docs
 Typescript docs
 Cursor
 Claude
+v0
