@@ -87,7 +87,7 @@ class StudentDataService {
 
   private async loadEnrollmentData(): Promise<void> {
     try {
-      const response = await fetch('/Resources/enrollment.csv');
+      const response = await fetch('/api/csv/enrollment.csv');
       const csvText = await response.text();
       const lines = csvText.split('\n').filter(line => line.trim());
       
@@ -108,7 +108,7 @@ class StudentDataService {
 
   private async loadSectionData(): Promise<void> {
     try {
-      const response = await fetch('/Resources/section.csv');
+      const response = await fetch('/api/csv/section.csv');
       const csvText = await response.text();
       const lines = csvText.split('\n').filter(line => line.trim());
       
